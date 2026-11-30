@@ -1,0 +1,52 @@
+<template id="s7-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920" data-duration="6.3">
+
+    <div id="s7-a">
+      <div class="ln" style="left:126px;top:297.6px;font-size:104px;font-weight:700;color:#111111;"><span id="s7-l1">Jangan biar</span></div>
+      <div class="ln" style="left:126px;top:415.4px;font-size:104px;font-weight:700;color:#e63323;"><span id="s7-l2">air keruh</span></div>
+      <div class="ln" style="left:126px;top:533.1px;font-size:104px;font-weight:700;color:#111111;"><span id="s7-l3">jadi</span></div>
+      <div class="ln" style="left:126px;top:650.9px;font-size:104px;font-weight:700;color:#111111;"><span id="s7-l4">pemandangan</span></div>
+      <div class="ln" style="left:126px;top:768.6px;font-size:104px;font-weight:700;color:#111111;"><span id="s7-l5">biasa.</span></div>
+    </div>
+    <div id="s7-b">
+      <div class="ln" style="left:126px;top:297.6px;font-size:116px;font-weight:700;color:#111111;"><span id="s7-l6">Cuba Aurabac</span></div>
+      <div class="ln" style="left:126px;top:426.4px;font-size:56px;font-weight:400;color:#111111;"><span id="s7-l7">untuk akuarium korang.</span></div>
+      <div id="s7-h1" class="hair" style="left:126px;top:518.4px;width:662.4px;height:4px;background:#111111"></div>
+      <div id="s7-bottle" class="" style="position:absolute;left:126px;top:592px;width:331.2px;height:662.4px;"><svg id="s7-bsvg" viewBox="0 0 300 520" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
+  <rect x="104" y="6" width="92" height="62" rx="10" fill="#2a8fe4" stroke="#111111" stroke-width="7"/>
+  <rect x="118" y="66" width="64" height="40" fill="#f5f2ea" stroke="#111111" stroke-width="7"/>
+  <rect x="34" y="104" width="232" height="408" rx="46" fill="#ffffff" stroke="#111111" stroke-width="7"/>
+  <g id="s7-bsvg-label"><rect x="37.5" y="214" width="225" height="176" fill="#e63323"/>
+  <text x="150" y="300" text-anchor="middle" font-family="Inter" font-weight="700" font-size="40" fill="#ffffff" letter-spacing="-0.5">AURABAC</text>
+  <text x="150" y="344" text-anchor="middle" font-family="Inter" font-weight="400" font-size="28" fill="#ffffff" letter-spacing="1">PENJERNIH AIR</text></g>
+  <line x1="37.5" y1="214" x2="262.5" y2="214" stroke="#111111" stroke-width="5"/>
+  <line x1="37.5" y1="390" x2="262.5" y2="390" stroke="#111111" stroke-width="5"/>
+</svg></div>
+      <canvas id="s7-tile" width="290" height="478" style="position:absolute;left:498.6px;top:776px;width:290px;height:478px"></canvas>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s7-l1", 0.05, 0.35); V.lineIn(tl, "#s7-l2", 0.7, 0.35); V.lineIn(tl, "#s7-l3", 1.25, 0.35);
+      V.lineIn(tl, "#s7-l4", 1.55, 0.35); V.lineIn(tl, "#s7-l5", 2.45, 0.35);
+      V.cutOff(tl, "#s7-a", 3.0); V.cutOn(tl, "#s7-b", 3.0);
+      V.lineIn(tl, "#s7-l6", 3.05, 0.4); V.lineIn(tl, "#s7-l7", 3.8, 0.35);
+      V.drawX(tl, "#s7-h1", 3.1, 0.5);
+      V.wipe(tl, "#s7-bottle", 3.2, "up", 0.5);
+      V.wipe(tl, "#s7-tile", 3.5, "right", 0.45);
+      const cv = $("s7-tile"), ctx = cv.getContext("2d");
+      const fish = [
+        { x: 0.22, y: 0.35, v: 0.05, s: 0.95, c: "orange", ph: 0 },
+        { x: 0.75, y: 0.62, v: -0.04, s: 0.8, c: "pink", ph: 3 },
+      ];
+      V.canvasClock(tl, 6.3, (t) => V.drawTank(ctx, cv.width, cv.height, { fish }, t));
+      window.__timelines["s7"] = tl;
+    })();
+  </script>
+</template>

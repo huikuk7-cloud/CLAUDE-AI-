@@ -1,0 +1,35 @@
+<template id="s6-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920" data-duration="5.2">
+
+    <div class="ln" style="left:126px;top:297.6px;font-size:52px;font-weight:400;color:#111111;"><span id="s6-l1">Sesuai untuk korang</span></div>
+    <div class="ln" style="left:126px;top:360.2px;font-size:52px;font-weight:400;color:#111111;"><span id="s6-l2">yang bela ikan</span></div>
+    <div class="ln" style="left:126px;top:437.4px;font-size:72px;font-weight:700;color:#111111;"><span id="s6-l3">dan nak tengok ikan</span></div>
+    <div class="ln" style="left:126px;top:514.7px;font-size:72px;font-weight:700;color:#111111;"><span id="s6-l4">kesayangan dengan</span></div>
+    <div class="ln" style="left:126px;top:592px;font-size:72px;font-weight:700;color:#e63323;"><span id="s6-l5">lebih jelas.</span></div>
+    <canvas id="s6-tank" width="662" height="589" style="position:absolute;left:126px;top:709.8px;width:662px;height:589px"></canvas>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s6-l1", 0.05); V.lineIn(tl, "#s6-l2", 1.25);
+      V.lineIn(tl, "#s6-l3", 2.15); V.lineIn(tl, "#s6-l4", 3.2); V.lineIn(tl, "#s6-l5", 4.25);
+      V.wipe(tl, "#s6-tank", 0.3, "down", 0.5);
+      const cv = $("s6-tank"), ctx = cv.getContext("2d");
+      const fish = [
+        { x: 0.40, y: 0.48, v: 0.025, s: 2.7, c: "orange", ph: 0.3 },
+        { x: 0.82, y: 0.22, v: -0.03, s: 0.9, c: "pink", ph: 2 },
+        { x: 0.14, y: 0.74, v: 0.03, s: 0.8, c: "yellow", ph: 4 },
+      ];
+      V.canvasClock(tl, 5.2, (t) => {
+        const f = V.snap(t, 3.9, 4.4);
+        V.drawTank(ctx, cv.width, cv.height, { blur: 10 * (1 - f), murk: 0.25 * (1 - f), fish }, t);
+      });
+      window.__timelines["s6"] = tl;
+    })();
+  </script>
+</template>

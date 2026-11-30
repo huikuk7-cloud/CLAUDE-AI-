@@ -1,0 +1,103 @@
+<template id="s5-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920" data-duration="9.75">
+
+    <div id="s5-a">
+      <div class="ln" style="left:126px;top:297.6px;font-size:92px;font-weight:700;color:#111111;"><span id="s5-l1">Aurabac uraikan</span></div>
+      <div class="ln" style="left:126px;top:400.6px;font-size:52px;font-weight:400;color:#111111;"><span id="s5-l2">sisa makanan dan tahi ikan</span></div>
+      <div class="ln" style="left:126px;top:466.9px;font-size:52px;font-weight:400;color:#111111;"><span id="s5-l3">kepada bahan yang</span></div>
+      <div class="ln" style="left:126px;top:533.1px;font-size:92px;font-weight:700;color:#111111;"><span id="s5-l4">tak berbahaya.</span></div>
+      <canvas id="s5-diag" width="662" height="515" style="position:absolute;left:126px;top:739.2px;width:662px;height:515px"></canvas>
+    </div>
+    <div id="s5-b">
+      <div class="ln" style="left:126px;top:297.6px;font-size:56px;font-weight:400;color:#111111;"><span id="s5-l5">Air akuarium jadi</span></div>
+      <div class="ln" style="left:126px;top:363.8px;font-size:92px;font-weight:700;color:#111111;"><span id="s5-l6">lebih jernih,</span></div>
+      <div class="ln" style="left:126px;top:459.5px;font-size:56px;font-weight:400;color:#111111;"><span id="s5-l7">dan jernihnya pun</span></div>
+      <div class="ln" style="left:126px;top:525.8px;font-size:92px;font-weight:700;color:#111111;"><span id="s5-l8">tahan lama.</span></div>
+      
+  <div class="ln lab" style="left:126px;top:636.2px"><span id="s5-mj">JERNIH</span></div>
+  <div class="ln lab" style="left:638.4px;top:636.2px;width:150px;text-align:right"><span id="s5-mk">KERUH</span></div>
+  <div id="s5-mline" class="hair" style="left:126px;top:681.8px;width:662.4px;height:4px;background:#111111"></div>
+  <div id="s5-mark" style="position:absolute;left:126px;top:669.8px;width:28px;height:28px;background:#e63323"></div>
+      <canvas id="s5-tank" width="994" height="618" style="position:absolute;left:43.2px;top:709.8px;width:994px;height:618px"></canvas>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s5-l1", 0.05); V.lineIn(tl, "#s5-l2", 1.05); V.lineIn(tl, "#s5-l3", 2.7); V.lineIn(tl, "#s5-l4", 3.55);
+      V.wipe(tl, "#s5-diag", 0.9, "right", 0.5);
+      V.cutOff(tl, "#s5-a", 5.15); V.cutOn(tl, "#s5-b", 5.15);
+      V.lineIn(tl, "#s5-l5", 5.2); V.lineIn(tl, "#s5-l6", 6.5);
+      V.lineIn(tl, "#s5-l7", 7.7); V.lineIn(tl, "#s5-l8", 8.85);
+      const span = 634.4;
+      tl.set("#s5-mark", { x: span }, 0);
+      tl.fromTo("#s5-mark", { x: span }, { x: 0, duration: 1.8, ease: V.LINEAR }, 5.4);
+      // diagram
+      const dv = $("s5-diag"), d = dv.getContext("2d");
+      const R = V.prng(5), bits = Array.from({ length: 22 }, () => ({ a: R() * 6.28, r: R(), k: R() }));
+      const dots = Array.from({ length: 70 }, () => ({ x: R(), y: R(), s: R() }));
+      function diag(t) {
+        const w = dv.width, h = dv.height, cy = h * 0.5;
+        d.clearRect(0, 0, w, h);
+        d.fillStyle = "#f5f2ea"; d.fillRect(0, 0, w, h);
+        // right tile (harmless): blue water square
+        const rx = w * 0.64, rs = w * 0.36;
+        d.fillStyle = V.C.water; d.fillRect(rx, cy - rs / 2, rs, rs);
+        d.strokeStyle = V.C.ink; d.lineWidth = 6; d.strokeRect(rx + 3, cy - rs / 2 + 3, rs - 6, rs - 6);
+        // left: clump of waste
+        const lx = w * 0.16, k = 1 - V.lin(t, 3.0, 4.0);
+        bits.forEach((b, i) => {
+          const rr = 18 + b.r * 70 * (0.6 + 0.4 * k);
+          const x = lx + Math.cos(b.a) * rr * 0.9, y = cy + Math.sin(b.a) * rr * 0.9;
+          d.globalAlpha = k > 0 ? 1 : 0;
+          d.beginPath();
+          if (b.k > 0.5) { d.arc(x, y, 12 * Math.max(k, 0.01), 0, 6.28); d.fillStyle = "#b5651d"; }
+          else { d.ellipse(x, y, 20 * Math.max(k, 0.01), 9 * Math.max(k, 0.01), b.a, 0, 6.28); d.fillStyle = "#5a3b1e"; }
+          d.fill();
+        });
+        d.globalAlpha = 1;
+        // arrow drawn at linear speed
+        const a0 = w * 0.33, a1 = w * 0.60, ap = V.lin(t, 1.9, 2.5);
+        d.strokeStyle = V.C.ink; d.lineWidth = 6; d.lineCap = "butt";
+        d.beginPath(); d.moveTo(a0, cy); d.lineTo(a0 + (a1 - a0) * ap, cy); d.stroke();
+        if (ap >= 1) { d.beginPath(); d.moveTo(a1 - 22, cy - 18); d.lineTo(a1, cy); d.lineTo(a1 - 22, cy + 18); d.stroke(); }
+        // red node: the agent (single signal element)
+        const np = V.snap(t, 2.5, 2.9);
+        if (np > 0) {
+          const nw = 176, nh = 64, nx = (a0 + a1) / 2 - nw / 2;
+          d.save(); d.beginPath(); d.rect(nx, cy - nh / 2 - 60, nw * np, nh); d.clip();
+          d.fillStyle = V.C.red; d.fillRect(nx, cy - nh / 2 - 60, nw, nh);
+          d.fillStyle = "#ffffff"; d.font = "700 30px Inter"; d.textBaseline = "middle";
+          d.fillText("AURABAC", nx + 12, cy - 60 + 1); d.restore();
+        }
+        // fragments travel into the tile and become tiny harmless dots
+        const fp = V.lin(t, 3.0, 4.3);
+        dots.forEach((p, i) => {
+          const dly = p.s * 0.4, q = V.clamp01((fp - dly) / 0.6);
+          if (q <= 0) return;
+          const tx = rx + 14 + p.x * (rs - 28), ty = cy - rs / 2 + 14 + p.y * (rs - 28);
+          const x = lx + (tx - lx) * q, y = cy + (ty - cy) * q;
+          d.beginPath(); d.arc(x, y, 3 + (1 - q) * 5, 0, 6.28);
+          d.fillStyle = q < 1 ? "#8a6a45" : "rgba(255,255,255,0.9)"; d.fill();
+        });
+      }
+      const cv = $("s5-tank"), ctx = cv.getContext("2d");
+      const fish = [
+        { x: 0.14, y: 0.40, v: 0.03, s: 1.35, c: "orange", ph: 0 },
+        { x: 0.58, y: 0.64, v: -0.028, s: 1.1, c: "yellow", ph: 2 },
+        { x: 0.36, y: 0.22, v: 0.022, s: 0.85, c: "pink", ph: 4 },
+      ];
+      V.canvasClock(tl, 9.75, (t) => {
+        diag(t);
+        const cx = V.lin(t, 5.4, 7.2);
+        V.drawTank(ctx, cv.width, cv.height, { murk: 0.85, toxic: 0.4, waste: 0.8, blur: 6, mood: 0, clearX: cx, fish }, t);
+      });
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

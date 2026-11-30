@@ -1,0 +1,57 @@
+<template id="s3-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920" data-duration="8.05">
+
+    <div id="s3-a">
+      <div class="ln" style="left:126px;top:297.6px;font-size:56px;font-weight:400;color:#111111;"><span id="s3-l1">Antara puncanya,</span></div>
+      <div class="ln" style="left:126px;top:378.6px;font-size:92px;font-weight:700;color:#111111;"><span id="s3-l2">sisa makanan</span></div>
+      <div class="ln" style="left:126px;top:474.2px;font-size:92px;font-weight:700;color:#111111;"><span id="s3-l3">dan tahi ikan</span></div>
+      <div class="ln" style="left:126px;top:569.9px;font-size:92px;font-weight:700;color:#e63323;"><span id="s3-l4">yang terkumpul.</span></div>
+    </div>
+    <div id="s3-b">
+      <div class="ln" style="left:126px;top:297.6px;font-size:56px;font-weight:400;color:#111111;"><span id="s3-l5">Kalau dibiarkan bertimbun,</span></div>
+      <div class="ln" style="left:126px;top:378.6px;font-size:92px;font-weight:700;color:#111111;"><span id="s3-l6">kualiti air</span></div>
+      <div class="ln" style="left:126px;top:474.2px;font-size:92px;font-weight:700;color:#111111;"><span id="s3-l7">boleh terjejas.</span></div>
+    </div>
+    <canvas id="s3-tank" width="994" height="633" style="position:absolute;left:43.2px;top:695px;width:994px;height:633px"></canvas>
+    <div id="s3-haz" style="position:absolute;left:540px;top:753.9px;width:248.4px;height:248.4px"><svg id="s3-hazsvg" viewBox="0 0 300 300" width="100%" height="100%">
+  <path d="M150 18 L284 266 L16 266 Z" fill="#e63323" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="150" cy="150" r="50" fill="#ffffff" stroke="#111111" stroke-width="6"/>
+  <rect x="122" y="176" width="56" height="40" rx="8" fill="#ffffff" stroke="#111111" stroke-width="6"/>
+  <circle cx="131" cy="146" r="14" fill="#111111"/><circle cx="169" cy="146" r="14" fill="#111111"/>
+  <path d="M150 162 L142 176 L158 176 Z" fill="#111111"/>
+  <path d="M136 190 L136 214 M150 190 L150 214 M164 190 L164 214" stroke="#111111" stroke-width="5"/>
+</svg></div>
+    <div id="s3-tag" style="position:absolute;left:540px;top:1011.5px;width:248.4px;height:58px;background:#f5f2ea;border:4px solid #111111"></div>
+    <div class="ln" style="left:554px;top:1019.5px;font-size:30px;font-weight:700"><span id="s3-tagtxt">AMONIA · NH₃</span></div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s3-l1", 0.1); V.lineIn(tl, "#s3-l2", 1.35); V.lineIn(tl, "#s3-l3", 2.2); V.lineIn(tl, "#s3-l4", 3.05);
+      V.wipe(tl, "#s3-tank", 0.0, "right", 0.5);
+      V.cutOff(tl, "#s3-a", 4.3); V.cutOn(tl, "#s3-b", 4.3);
+      V.lineIn(tl, "#s3-l5", 4.35); V.lineIn(tl, "#s3-l6", 5.95); V.lineIn(tl, "#s3-l7", 6.85);
+      V.cutOn(tl, "#s3-haz", 6.35); V.wipe(tl, "#s3-haz", 6.35, "up", 0.4);
+      V.cutOn(tl, "#s3-tag", 6.65); V.wipe(tl, "#s3-tag", 6.65, "right", 0.35);
+      V.cutOn(tl, "#s3-tagtxt", 6.75); V.lineIn(tl, "#s3-tagtxt", 6.75, 0.35);
+      const cv = $("s3-tank"), ctx = cv.getContext("2d");
+      const fish = [
+        { x: 0.22, y: 0.42, v: 0.025, s: 1.35, c: "orange", ph: 0.5 },
+        { x: 0.48, y: 0.66, v: -0.02, s: 1.0, c: "pink", ph: 2.5 },
+      ];
+      V.canvasClock(tl, 8.05, (t) => {
+        const waste = V.lin(t, 0.2, 4.0);
+        const tox = V.lin(t, 4.6, 6.2);
+        V.drawTank(ctx, cv.width, cv.height, {
+          murk: 0.25 + 0.35 * waste, falling: t < 4.3 ? 1 : 0.4, waste, toxic: tox,
+          blur: 2 + 3 * tox, mood: waste > 0.6 ? 0 : 1, fish }, t);
+      });
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

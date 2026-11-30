@@ -1,0 +1,41 @@
+<template id="s4-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920" data-duration="5.2">
+
+    <div class="ln" style="left:126px;top:297.6px;font-size:56px;font-weight:400;color:#111111;"><span id="s4-l1">Kenalkan</span></div>
+    <div class="ln" style="left:126px;top:363.8px;font-size:150px;font-weight:700;color:#111111;letter-spacing:-0.04em"><span id="s4-l2">AURABAC</span></div>
+    <div class="ln" style="left:126px;top:518.4px;font-size:52px;font-weight:400;color:#111111;"><span id="s4-l3">penjernih air untuk jaga</span></div>
+    <div class="ln" style="left:126px;top:581px;font-size:52px;font-weight:400;color:#111111;"><span id="s4-l4">kualiti air akuarium.</span></div>
+    <div id="s4-bottle" class="" style="position:absolute;left:126px;top:695px;width:331.2px;height:559.4px;"><svg id="s4-bsvg" viewBox="0 0 300 520" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
+  <rect x="104" y="6" width="92" height="62" rx="10" fill="#2a8fe4" stroke="#111111" stroke-width="7"/>
+  <rect x="118" y="66" width="64" height="40" fill="#f5f2ea" stroke="#111111" stroke-width="7"/>
+  <rect x="34" y="104" width="232" height="408" rx="46" fill="#ffffff" stroke="#111111" stroke-width="7"/>
+  <g id="s4-bsvg-label"><rect x="37.5" y="214" width="225" height="176" fill="#e63323"/>
+  <text x="150" y="300" text-anchor="middle" font-family="Inter" font-weight="700" font-size="40" fill="#ffffff" letter-spacing="-0.5">AURABAC</text>
+  <text x="150" y="344" text-anchor="middle" font-family="Inter" font-weight="400" font-size="28" fill="#ffffff" letter-spacing="1">PENJERNIH AIR</text></g>
+  <line x1="37.5" y1="214" x2="262.5" y2="214" stroke="#111111" stroke-width="5"/>
+  <line x1="37.5" y1="390" x2="262.5" y2="390" stroke="#111111" stroke-width="5"/>
+</svg></div>
+    <canvas id="s4-tile" width="248" height="368" style="position:absolute;left:540px;top:812.8px;width:248px;height:368px"></canvas>
+    <div id="s4-base" class="hair" style="left:126px;top:1254.4px;width:662.4px;height:4px;background:#111111"></div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s4-l1", 0.1, 0.35);
+      V.wipe(tl, "#s4-l2", 0.9, "right", 0.5); tl.set("#s4-l2", { yPercent: 0 }, 0);
+      V.lineIn(tl, "#s4-l3", 1.9); V.lineIn(tl, "#s4-l4", 3.7);
+      V.drawX(tl, "#s4-base", 0.6, 0.6);
+      V.wipe(tl, "#s4-bottle", 1.0, "up", 0.55);
+      V.wipe(tl, "#s4-tile", 2.0, "right", 0.5);
+      const cv = $("s4-tile"), ctx = cv.getContext("2d");
+      const fish = [{ x: 0.25, y: 0.45, v: 0.06, s: 0.85, c: "yellow", ph: 1 }];
+      V.canvasClock(tl, 5.2, (t) => V.drawTank(ctx, cv.width, cv.height, { fish }, t));
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

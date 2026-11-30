@@ -1,0 +1,54 @@
+<template id="s2-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920" data-duration="8.65">
+
+    <div id="s2-a">
+      <div class="ln" style="left:126px;top:297.6px;font-size:150px;font-weight:700;color:#e63323;"><span id="s2-l1">Penat tau.</span></div>
+      <div id="s2-h1" class="hair" style="left:126px;top:518.4px;width:745.2px;height:3px;background:#111111"></div>
+      <svg id="s2-i1" class="icon" viewBox="0 0 100 100" style="left:126px;top:544.2px;width:82.8px;height:82.8px" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34 L24 92 L76 92 L86 34 Z"/><path d="M14 34 Q50 -8 86 34"/><path d="M30 52 L70 52"/></svg>
+      <div class="ln" style="left:250.2px;top:551.5px;font-size:56px;font-weight:400;color:#111111;"><span id="s2-l2">Dah angkut air,</span></div>
+      <div id="s2-h2" class="hair" style="left:126px;top:665.6px;width:745.2px;height:3px;background:#111111"></div>
+      <svg id="s2-i2" class="icon" viewBox="0 0 100 100" style="left:126px;top:691.4px;width:82.8px;height:82.8px" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="38" width="76" height="48" rx="10"/><circle cx="32" cy="58" r="5"/><circle cx="56" cy="66" r="6"/><circle cx="70" cy="52" r="4"/><circle cx="40" cy="20" r="7"/><circle cx="62" cy="14" r="5"/></svg>
+      <div class="ln" style="left:250.2px;top:698.7px;font-size:56px;font-weight:400;color:#111111;"><span id="s2-l3">sental sana sini,</span></div>
+      <div id="s2-h3" class="hair" style="left:126px;top:812.8px;width:745.2px;height:3px;background:#111111"></div>
+      <svg id="s2-i3" class="icon" viewBox="0 0 100 100" style="left:126px;top:838.6px;width:82.8px;height:82.8px" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 52 Q50 8 94 52 Q50 96 6 52 Z"/><circle cx="50" cy="52" r="15"/></svg>
+      <div class="ln" style="left:250.2px;top:845.9px;font-size:56px;font-weight:400;color:#111111;"><span id="s2-l4">tengok-tengok</span></div>
+      <div class="ln" style="left:250.2px;top:912.2px;font-size:56px;font-weight:700;color:#111111;"><span id="s2-l5">kusam semula.</span></div>
+      <div id="s2-h4" class="hair" style="left:126px;top:1004.2px;width:745.2px;height:3px;background:#111111"></div>
+    </div>
+    <div id="s2-b">
+      <div class="ln" style="left:126px;top:297.6px;font-size:96px;font-weight:700;color:#111111;"><span id="s2-l6">Ikan cantik pun</span></div>
+      <div class="ln" style="left:126px;top:400.6px;font-size:96px;font-weight:700;color:#e63323;"><span id="s2-l7">tak jelas</span></div>
+      <div class="ln" style="left:126px;top:503.7px;font-size:96px;font-weight:700;color:#111111;"><span id="s2-l8">nampak.</span></div>
+      <canvas id="s2-tank" width="994" height="662" style="position:absolute;left:43.2px;top:665.6px;width:994px;height:662px"></canvas>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s2-l1", 0.1, 0.4);
+      [["#s2-h1","#s2-i1","#s2-l2",1.35],["#s2-h2","#s2-i2","#s2-l3",2.5],["#s2-h3","#s2-i3","#s2-l4",4.25]].forEach(([h,i,l,at]) => {
+        V.drawX(tl, h, at, 0.35);
+        tl.fromTo(i, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: V.SNAP }, at + 0.05);
+        V.lineIn(tl, l, at + 0.1);
+      });
+      V.lineIn(tl, "#s2-l5", 5.35); V.drawX(tl, "#s2-h4", 5.5, 0.35);
+      V.cutOff(tl, "#s2-a", 6.15); V.cutOn(tl, "#s2-b", 6.15);
+      V.lineIn(tl, "#s2-l6", 6.15); V.lineIn(tl, "#s2-l7", 7.25); V.lineIn(tl, "#s2-l8", 7.9);
+      V.wipe(tl, "#s2-tank", 6.15, "up", 0.5);
+      const cv = $("s2-tank"), ctx = cv.getContext("2d");
+      const fish = [
+        { x: 0.30, y: 0.40, v: 0.03, s: 1.8, c: "orange", ph: 1 },
+        { x: 0.62, y: 0.66, v: -0.025, s: 1.2, c: "yellow", ph: 3 },
+      ];
+      V.canvasClock(tl, 8.65, (t) => {
+        V.drawTank(ctx, cv.width, cv.height, { murk: 0.92, blur: 10, waste: 0.4, mood: 0, fish }, t);
+      });
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

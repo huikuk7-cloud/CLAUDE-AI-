@@ -1,0 +1,42 @@
+<template id="s1-template">
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920" data-duration="3.85">
+
+    <div class="ln" style="left:126px;top:297.6px;font-size:56px;font-weight:400;color:#111111;"><span id="s1-l1">Baru beberapa hari</span></div>
+    <div class="ln" style="left:126px;top:360.2px;font-size:56px;font-weight:400;color:#111111;"><span id="s1-l2">cuci akuarium,</span></div>
+    <div class="ln" style="left:126px;top:430.1px;font-size:104px;font-weight:700;color:#111111;"><span id="s1-l3">air dah</span></div>
+    <div class="ln" style="left:126px;top:525.8px;font-size:104px;font-weight:700;color:#e63323;"><span id="s1-l4">keruh balik?</span></div>
+    
+  <div class="ln lab" style="left:126px;top:665.6px"><span id="s1-mj">JERNIH</span></div>
+  <div class="ln lab" style="left:638.4px;top:665.6px;width:150px;text-align:right"><span id="s1-mk">KERUH</span></div>
+  <div id="s1-mline" class="hair" style="left:126px;top:711.2px;width:662.4px;height:4px;background:#111111"></div>
+  <div id="s1-mark" style="position:absolute;left:126px;top:699.2px;width:28px;height:28px;background:#111111"></div>
+    <canvas id="s1-tank" width="994" height="589" style="position:absolute;left:43.2px;top:739.2px;width:994px;height:589px"></canvas>
+  </div>
+  <script>
+    (function () {
+      const V = window.VGC, tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+
+      V.lineIn(tl, "#s1-l1", 0.05); V.lineIn(tl, "#s1-l2", 1.1);
+      V.lineIn(tl, "#s1-l3", 2.45); V.lineIn(tl, "#s1-l4", 2.9);
+      V.lineIn(tl, "#s1-mj", 1.2, 0.35); V.lineIn(tl, "#s1-mk", 1.2, 0.35);
+      V.drawX(tl, "#s1-mline", 1.2, 0.5);
+      V.wipe(tl, "#s1-mark", 1.6, "right", 0.2);
+      tl.fromTo("#s1-mark", { x: 0 }, { x: 634.4 * 0.9, duration: 2.0, ease: V.LINEAR }, 1.6);
+      const cv = $("s1-tank"), ctx = cv.getContext("2d");
+      const fish = [
+        { x: 0.16, y: 0.42, v: 0.035, s: 1.3, c: "orange", ph: 0 },
+        { x: 0.66, y: 0.64, v: -0.03, s: 1.05, c: "yellow", ph: 2 },
+        { x: 0.40, y: 0.22, v: 0.02, s: 0.8, c: "pink", ph: 4 },
+      ];
+      V.canvasClock(tl, 3.85, (t) => {
+        const m = V.lin(t, 1.6, 3.6) * 0.9;
+        V.drawTank(ctx, cv.width, cv.height, { murk: m, blur: m * 7, waste: m * 0.3, mood: m > 0.55 ? 0 : 1, fish }, t);
+      });
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>
