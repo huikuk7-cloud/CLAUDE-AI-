@@ -1,0 +1,74 @@
+<template>
+  <style>
+    @font-face { font-family: "Bangers"; src: url("assets/fonts/Bangers-Regular.ttf"); }
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: "Bangers"; }
+    .day { position: absolute; left: 0; top: 300px; width: 1080px; text-align: center; overflow: visible; }
+    .day span { display: inline-block; font-size: 118px; color: #fff; letter-spacing: 3px; -webkit-text-stroke: 14px #000; paint-order: stroke fill; text-shadow: 0 9px 0 rgba(0,0,0,0.5); }
+    .day span b { color: #FFE53B; font-weight: normal; }
+    .tag { position: absolute; padding: 10px 26px 4px; border-radius: 40px; border: 6px solid #000; font-size: 54px; letter-spacing: 2px; box-shadow: 0 7px 0 rgba(0,0,0,0.45); }
+    #hud-energy { position: absolute; left: 190px; top: 470px; width: 700px; }
+    #hud-energy .lab { font-size: 56px; color: #fff; -webkit-text-stroke: 9px #000; paint-order: stroke fill; letter-spacing: 2px; }
+    #hud-energy .bar { margin-top: 8px; height: 64px; border: 7px solid #000; border-radius: 40px; background: rgba(255,255,255,0.85); overflow: hidden; }
+    #hud-energy-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ffb52e, #ffe53b 60%, #7cff5b); transform-origin: 0 50%; }
+    #hud-cal { position: absolute; left: 300px; top: 330px; width: 480px; height: 330px; background: #fff; border: 8px solid #000; border-radius: 30px; box-shadow: 0 10px 0 rgba(0,0,0,0.4); overflow: hidden; }
+    #hud-cal .hd { height: 100px; background: #ff4d4d; border-bottom: 8px solid #000; color: #fff; font-size: 70px; text-align: center; line-height: 104px; -webkit-text-stroke: 6px #000; paint-order: stroke fill; }
+    #hud-cal .bd { font-size: 150px; text-align: center; line-height: 210px; color: #111; }
+    #hud-stock { position: absolute; left: 190px; top: 690px; width: 700px; }
+    #hud-stock .lab { font-size: 54px; color: #fff; -webkit-text-stroke: 9px #000; paint-order: stroke fill; }
+    #hud-stock .bar { margin-top: 6px; height: 56px; border: 7px solid #000; border-radius: 40px; background: rgba(255,255,255,0.85); overflow: hidden; }
+    #hud-stock-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3b3b, #ff8a3d); transform-origin: 0 50%; }
+    #hud-soldout { position: absolute; left: 230px; top: 820px; width: 620px; text-align: center; font-size: 120px; color: #ff2d2d; -webkit-text-stroke: 12px #000; paint-order: stroke fill; letter-spacing: 4px; }
+    #hud-bag { position: absolute; left: 120px; top: 1250px; width: 220px; height: 230px; }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1080" data-height="1920" data-duration="57.3">
+    <div id="hud-d1" class="day clip" data-start="5.3" data-duration="4.9" data-track-index="3"><span>HARI <b>1</b></span></div>
+    <div id="hud-energy" class="clip" data-start="10.45" data-duration="1.85" data-track-index="4"><div class="lab">TENAGA</div><div class="bar"><div id="hud-energy-fill"></div></div></div>
+    <div id="hud-d3" class="day clip" data-start="12.55" data-duration="3.3" data-track-index="3"><span>HARI <b>3</b></span></div>
+    <div id="hud-dopa" class="tag clip" data-start="17.75" data-duration="1.25" data-track-index="4" style="left:610px;top:520px;background:#FFE53B;color:#111">DOPAMIN</div>
+    <div id="hud-oxy" class="tag clip" data-start="19.95" data-duration="1.15" data-track-index="4" style="left:150px;top:520px;background:#35E0FF;color:#111">OKSIGEN</div>
+    <div id="hud-w1" class="day clip" data-start="21.35" data-duration="4.4" data-track-index="3"><span>MINGGU <b>1</b></span></div>
+    <div id="hud-d14" class="day clip" data-start="29.85" data-duration="5.3" data-track-index="3"><span>HARI <b>14</b></span></div>
+    <div id="hud-fulvic" class="tag clip" data-start="33.85" data-duration="1.3" data-track-index="4" style="left:330px;top:470px;background:#FFC24A;color:#111">ASID FULVIK</div>
+    <div id="hud-2biji" class="tag clip" data-start="46.3" data-duration="1.75" data-track-index="4" style="left:250px;top:330px;background:#7CFF5B;color:#111;font-size:70px">2 BIJI / SEHARI</div>
+    <div id="hud-cal" class="clip" data-start="51.95" data-duration="1.7" data-track-index="4"><div class="hd">HARI GAJI</div><div class="bd">25</div></div>
+    <div id="hud-stock" class="clip" data-start="52.85" data-duration="2.5" data-track-index="5"><div class="lab">STOK</div><div class="bar"><div id="hud-stock-fill"></div></div></div>
+    <div id="hud-soldout" class="clip" data-start="53.55" data-duration="1.85" data-track-index="6">SOLD OUT!</div>
+    <svg id="hud-bag" class="clip" data-start="55.7" data-duration="1.6" data-track-index="4" data-layout-ignore viewBox="0 0 220 230">
+      <g id="hud-bag-g">
+        <path d="M70 70 Q70 20 110 20 Q150 20 150 70" fill="none" stroke="#000" stroke-width="18" stroke-linecap="round"/>
+        <path d="M70 70 Q70 20 110 20 Q150 20 150 70" fill="none" stroke="#FFD23F" stroke-width="9" stroke-linecap="round"/>
+        <rect x="28" y="64" width="164" height="150" rx="26" fill="#FFD23F" stroke="#000" stroke-width="10"/>
+        <circle cx="78" cy="110" r="9" fill="#000"/><circle cx="142" cy="110" r="9" fill="#000"/>
+      </g>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      // day badges: slam in, hold dead still, blur out
+      [["#hud-d1", 5.3, 10.2], ["#hud-d3", 12.55, 15.85], ["#hud-w1", 21.35, 25.75], ["#hud-d14", 29.85, 35.15]].forEach(function (d) {
+        tl.fromTo(d[0] + " span", { scale: 1.6, opacity: 0, filter: "blur(10px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" }, d[1]);
+        tl.to(d[0] + " span", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, d[2] - 0.2);
+      });
+      tl.fromTo("#hud-energy", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: "expo.out" }, 10.45);
+      tl.fromTo("#hud-energy-fill", { scaleX: 0.18 }, { scaleX: 1, duration: 1.2, ease: "power2.inOut" }, 10.6);
+      tl.to("#hud-energy", { opacity: 0, duration: 0.15 }, 12.12);
+      [["#hud-dopa", 17.75, 19.0], ["#hud-oxy", 19.95, 21.1], ["#hud-fulvic", 33.85, 35.15], ["#hud-2biji", 46.3, 48.05]].forEach(function (d) {
+        tl.fromTo(d[0], { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.8)" }, d[1]);
+        tl.to(d[0], { opacity: 0, duration: 0.15, ease: "power2.in" }, d[2] - 0.15);
+      });
+      tl.fromTo("#hud-cal", { y: -80, rotation: -8, opacity: 0 }, { y: 0, rotation: -3, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }, 51.95);
+      tl.to("#hud-cal", { opacity: 0, duration: 0.15 }, 53.5);
+      tl.fromTo("#hud-stock", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 52.85);
+      tl.fromTo("#hud-stock-fill", { scaleX: 0.85 }, { scaleX: 0.06, duration: 0.8, ease: "power3.in" }, 52.95);
+      tl.to("#hud-stock", { opacity: 0, duration: 0.15 }, 55.2);
+      tl.fromTo("#hud-soldout", { scale: 2.4, rotation: -14, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: 0.22, ease: "expo.out" }, 53.55);
+      tl.to("#hud-soldout", { opacity: 0, duration: 0.15 }, 55.25);
+      tl.fromTo("#hud-bag-g", { scale: 0.3, opacity: 0, transformOrigin: "110px 140px" }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 55.7);
+      tl.fromTo("#hud-bag-g", { y: 0 }, { y: 14, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 3 }, 56.1);
+      tl.set({}, {}, 57.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["hud"] = tl;
+    })();
+  </script>
+</template>
