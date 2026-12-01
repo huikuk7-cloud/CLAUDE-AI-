@@ -497,8 +497,13 @@ export function buildWorld(canvas, shotsSpec) {
     else { const o = L3(A.tgt, B.tgt); tgt = new THREE.Vector3(o[0], o[1], o[2]); }
     let dist = lerp(A.d, B.d, u); const az = lerp(A.az, B.az, u), el = lerp(A.el, B.el, u);
     if (c.punch && t > c.punch) dist *= 1 - 0.12 * easeOut((t - c.punch) / 0.18);
+    for (const pt of c.punches || []) { if (t > pt) { const pu = t - pt; const pulse = pu < 0.12 ? easeOut(pu / 0.12) : Math.max(0, 1 - ease((pu - 0.12) / 0.65)); dist *= 1 - 0.13 * pulse; } }
     camera.position.set(tgt.x + dist * Math.cos(el) * Math.sin(az), tgt.y + dist * Math.sin(el), tgt.z + dist * Math.cos(el) * Math.cos(az));
+    const sh = 0.011 * dist * (c.shake ?? 1);
+    camera.position.x += sh * (Math.sin(t * 0.9) + 0.5 * Math.sin(t * 2.3 + 1.0));
+    camera.position.y += sh * 0.7 * (Math.sin(t * 1.1 + 2.0) + 0.4 * Math.sin(t * 2.9));
     camera.lookAt(tgt);
+    camera.rotateZ(0.007 * Math.sin(t * 0.7) * (c.shake ?? 1));
     camera.updateMatrixWorld();
     focusDist = camera.position.distanceTo(tgt);
     sun.position.set(root.position.x - 3, 6, root.position.z + 5); sun.target.position.copy(root.position); sun.target.position.y = 0.9; sun.target.updateMatrixWorld();
@@ -587,24 +592,41 @@ export function buildWorld(canvas, shotsSpec) {
   const rtA = new THREE.WebGLRenderTarget(W, H);
   const rtB = new THREE.WebGLRenderTarget(W, H);
   const quadScene = new THREE.Scene(); const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mixMat = new THREE.ShaderMaterial({ uniforms: { a: { value: rtA.texture }, b: { value: rtB.texture }, k: { value: 0 } }, depthTest: false, depthWrite: false,
+  const mixMat = new THREE.ShaderMaterial({ uniforms: { a: { value: rtA.texture }, b: { value: rtB.texture }, k: { value: 0 }, mode: { value: 0 } }, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0);} ",
-    fragmentShader: "uniform sampler2D a; uniform sampler2D b; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = mix(texture2D(a,vUv), texture2D(b,vUv), k); } ", toneMapped: false });
+    fragmentShader: `uniform sampler2D a; uniform sampler2D b; uniform float k; uniform int mode; varying vec2 vUv;
+      void main(){
+        vec4 col;
+        if (mode == 1) { // zoom-blur through
+          vec2 c = vec2(0.5, 0.48); float s = sin(3.14159 * k) * 0.07; vec4 ca = vec4(0.0), cb = vec4(0.0);
+          float za = 1.0 + 0.45 * k, zb = 1.3 - 0.3 * k;
+          for (int i = 0; i < 10; i++) { float f = 1.0 - s * float(i) / 10.0; ca += texture2D(a, c + (vUv - c) / za * f); cb += texture2D(b, c + (vUv - c) / zb * f); }
+          col = mix(ca / 10.0, cb / 10.0, smoothstep(0.3, 0.7, k));
+        } else if (mode == 2) { // whip pan
+          float s = sin(3.14159 * k) * 0.09; vec4 ca = vec4(0.0), cb = vec4(0.0);
+          for (int i = 0; i < 12; i++) { float o = (float(i) / 11.0 - 0.5) * s; ca += texture2D(a, vUv + vec2(k * 0.7 + o, 0.0)); cb += texture2D(b, vUv - vec2((1.0 - k) * 0.7 - o, 0.0)); }
+          col = mix(ca / 12.0, cb / 12.0, smoothstep(0.42, 0.58, k));
+        } else if (mode == 3) { // white flash
+          col = mix(texture2D(a, vUv), texture2D(b, vUv), smoothstep(0.4, 0.6, k)) + vec4(vec3(0.9), 0.0) * pow(sin(3.14159 * k), 2.0);
+        } else { col = mix(texture2D(a, vUv), texture2D(b, vUv), k); }
+        gl_FragColor = col;
+      }` });
   quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mixMat));
 
   const shots = shotsSpec.shots;
   shots.forEach((s, i) => { s.t1 = i < shots.length - 1 ? shots[i + 1].t0 : shotsSpec.duration; });
   const XF = shotsSpec.dissolve || 0.45;
+  const TX = { dissolve: [0, 0.45], zoom: [1, 0.4], whip: [2, 0.32], flash: [3, 0.4] };
 
   function render(t) {
     let i = shots.findIndex((s) => t >= s.t0 && t < s.t1); if (i < 0) i = t < shots[0].t0 ? 0 : shots.length - 1;
     const cur = shots[i];
-    const inX = i > 0 && t < cur.t0 + XF && !cur.cut;
+    const [mode, xf] = TX[cur.tx || "dissolve"]; const inX = i > 0 && t < cur.t0 + xf && !cur.cut;
     if (!inX) { applyShot(cur, t); renderPost(null); return; }
     const prev = shots[i - 1];
     applyShot(prev, t); renderPost(rtA);
     applyShot(cur, t); renderPost(rtB);
-    mixMat.uniforms.k.value = ease((t - cur.t0) / XF);
+    mixMat.uniforms.k.value = ease((t - cur.t0) / xf); mixMat.uniforms.mode.value = mode;
     renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
   }
   const ready = Promise.all(loads).then(() => new Promise((r) => { const check = () => (jar.material.map.image && box.material.map.image && jar.material.map.image.complete && box.material.map.image.complete) ? r() : setTimeout(check, 20); check(); }));

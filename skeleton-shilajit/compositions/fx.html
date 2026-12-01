@@ -1,0 +1,57 @@
+<template>
+  <!-- Cinematic overlays adapted from the HyperFrames registry items
+       vignette, grain-overlay and organic-light-leak-overlay (finite, local, seek-safe). -->
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #fx-vignette { position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(20, 12, 4, 0.42) 100%); }
+    #fx-grain { position: absolute; inset: 0; overflow: hidden; mix-blend-mode: soft-light; opacity: 0.09; }
+    #fx-grain .tex { position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: fx-grain-jitter 0.5s steps(1) 115 both; }
+    @keyframes fx-grain-jitter {
+      0%, 100% { transform: translate(0, 0); } 10% { transform: translate(-5%, -5%); } 20% { transform: translate(-10%, 5%); }
+      30% { transform: translate(5%, -10%); } 40% { transform: translate(-5%, 15%); } 50% { transform: translate(-10%, 5%); }
+      60% { transform: translate(15%, 0); } 70% { transform: translate(0, 10%); } 80% { transform: translate(-15%, 0); } 90% { transform: translate(10%, 5%); } }
+    .leak { position: absolute; inset: -16%; opacity: 0; mix-blend-mode: screen; }
+    .leak .l { position: absolute; inset: -20%; }
+    .leak .amber { background: radial-gradient(ellipse 52% 110% at 10% 58%, rgb(255 241 197 / 92%), transparent 45%), radial-gradient(ellipse 72% 120% at 24% 54%, rgb(255 126 57 / 70%), transparent 66%); filter: blur(28px); }
+    .leak .red { background: radial-gradient(ellipse 58% 105% at 78% 34%, rgb(255 120 61 / 60%), rgb(255 60 92 / 22%) 48%, transparent 76%); filter: blur(40px); }
+    .leak .gold { background: linear-gradient(104deg, transparent 24%, rgb(255 170 62 / 30%) 40%, rgb(255 247 205 / 72%) 51%, rgb(255 150 48 / 22%) 62%, transparent 78%); filter: blur(20px); }
+    #fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="fx" data-width="1080" data-height="1920" data-duration="57.3">
+    <div id="fx-vignette"></div>
+    <div id="fx-leak1" class="leak clip" data-start="6.9" data-duration="2.6" data-track-index="7"><div class="l amber"></div><div class="l red"></div><div class="l gold"></div></div>
+    <div id="fx-leak2" class="leak clip" data-start="29.6" data-duration="3.2" data-track-index="7"><div class="l amber"></div><div class="l red"></div><div class="l gold"></div></div>
+    <div id="fx-leak3" class="leak clip" data-start="37.5" data-duration="2.4" data-track-index="7"><div class="l amber"></div><div class="l red"></div><div class="l gold"></div></div>
+    <div id="fx-leak4" class="leak clip" data-start="41.6" data-duration="2.8" data-track-index="7"><div class="l amber"></div><div class="l red"></div><div class="l gold"></div></div>
+    <div id="fx-leak5" class="leak clip" data-start="55.4" data-duration="1.9" data-track-index="7"><div class="l amber"></div><div class="l red"></div><div class="l gold"></div></div>
+    <div id="fx-flash" class="clip" data-start="53.5" data-duration="0.5" data-track-index="8"></div>
+    <div id="fx-grain"><div class="tex"></div></div>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      [["#fx-leak1", 6.9, 2.6, 0.7], ["#fx-leak2", 29.6, 3.2, 0.85], ["#fx-leak3", 37.5, 2.4, 0.6], ["#fx-leak4", 41.6, 2.8, 0.75], ["#fx-leak5", 55.4, 1.9, 0.7]].forEach(function (L, i) {
+        var id = L[0], s = L[1], d = L[2], peak = L[3];
+        tl.fromTo(id, { opacity: 0 }, { opacity: peak, duration: d * 0.28, ease: "sine.out" }, s + d * 0.05);
+        tl.to(id, { opacity: peak * 0.5, duration: d * 0.22, ease: "sine.inOut" }, s + d * 0.4);
+        tl.to(id, { opacity: 0, duration: d * 0.28, ease: "sine.in" }, s + d * 0.68);
+        var dir = i % 2 ? -1 : 1;
+        tl.fromTo(id + " .amber", { xPercent: -20 * dir, scale: 0.92 }, { xPercent: 18 * dir, scale: 1.1, duration: d, ease: "sine.inOut" }, s);
+        tl.fromTo(id + " .red", { xPercent: 20 * dir, yPercent: -8 }, { xPercent: -16 * dir, yPercent: 8, duration: d, ease: "sine.inOut" }, s);
+        tl.fromTo(id + " .gold", { xPercent: -28 * dir, rotation: -6 * dir }, { xPercent: 24 * dir, rotation: 4 * dir, duration: d, ease: "sine.inOut" }, s);
+      });
+      tl.fromTo("#fx-flash", { opacity: 0 }, { opacity: 0.85, duration: 0.05, ease: "none" }, 53.52);
+      tl.to("#fx-flash", { opacity: 0, duration: 0.3, ease: "power2.out" }, 53.6);
+      // vignette breathes tighter on the emotional beats
+      tl.fromTo("#fx-vignette", { opacity: 0.75 }, { opacity: 1, duration: 1.2, ease: "sine.inOut" }, 0);
+      tl.to("#fx-vignette", { opacity: 0.6, duration: 1.5, ease: "sine.inOut" }, 30);
+      tl.to("#fx-vignette", { opacity: 0.9, duration: 1.5, ease: "sine.inOut" }, 49);
+      tl.set({}, {}, 57.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["fx"] = tl;
+    })();
+  </script>
+</template>
