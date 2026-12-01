@@ -32,7 +32,7 @@ const mode = process.argv[2] || 'preview';
     for (let f = 0; f < n; f++) {
       const d = await page.evaluate(t => window.frameJPEG(t), f / fps);
       if (!ff.stdin.write(toBuf(d))) await new Promise(r => ff.stdin.once('drain', r));
-      if (f % 300 === 0) console.log('frame', f, '/', n);
+      if (f % 150 === 0) fs.appendFileSync('progress.log', `frame ${f} / ${n}\n`);
     }
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
   }

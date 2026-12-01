@@ -1,5 +1,5 @@
 // STICKMAN CLOSE UP — "Penat tapi tak boleh tidur" (Magnesium Glycinate)
-const W = 1080, H = 1920, FPS = 30, DURATION = 77.0;
+const W = 1080, H = 1920, FPS = 30; let DURATION = 77.0;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const OL = '#211423', HAIR = '#1d1613', SKIN = '#da9d69', SHIRT = '#2e62a4', YEL = '#f5c518';
@@ -353,8 +353,18 @@ function renderAt(t) {
 window.ready = (async () => {
   const f = new FontFace('Poppins', 'url(Poppins-ExtraBold.ttf)', { weight: '800' }); await f.load(); document.fonts.add(f);
   CAPS = await (await fetch('captions.json')).json();
+  // v2: cut repeated lines + 1.2x speed
+  const SEGS = await (await fetch('segments.json')).json(), SP = 1.2;
+  const inCut = t => !SEGS.some(([a, b]) => t >= a - 0.01 && t < b);
+  const mapT = t => { let off = 0; for (const [a, b] of SEGS) { if (t < b) return (off + Math.max(0, t - a)) / SP; off += b - a; } return off / SP; };
+  CAPS = CAPS.filter(c => !inCut(c.t)).map(c => ({ ...c, t: mapT(c.t), e: mapT(c.e) }));
+  DURATION = mapT(77.0); window.DURATION = DURATION;
+  SHOTS.forEach(sh => sh.t = mapT(sh.t));
+  for (let i = SHOTS.length - 1; i >= 0; i--) { const end = i < SHOTS.length - 1 ? SHOTS[i + 1].t : DURATION; if (end - SHOTS[i].t < 0.3) SHOTS.splice(i, 1); }
+  SHOTS.forEach((sh, i) => sh.end = i < SHOTS.length - 1 ? SHOTS[i + 1].t : DURATION);
+  window.SHOTS_MID = SHOTS.map(sh => sh.t + (sh.end - sh.t) * 0.7);
   renderAt(0); return true;
 })();
 window.renderAt = renderAt; window.DURATION = DURATION;
-window.SHOTS_MID = SHOTS.map(s => s.t + (s.end - s.t) * 0.7);
+
 window.frameJPEG = (t) => { renderAt(t); return cv.toDataURL('image/jpeg', 0.9); };
