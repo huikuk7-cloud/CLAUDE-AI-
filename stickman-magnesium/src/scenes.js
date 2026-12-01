@@ -320,10 +320,67 @@ const SHOTS = [
 ];
 SHOTS.forEach((s, i) => s.end = i < SHOTS.length - 1 ? SHOTS[i + 1].t : DURATION);
 
+
+// ---------- v3 urgency CTA ----------
+const CONF = (() => { const r = rng(11); return Array.from({ length: 70 }, () => [r() * W, r(), r() * 0.6 + 0.4, ['#f5c518', '#e0455a', '#4fc3a1', '#5aa0ff', '#fff'][Math.floor(r() * 5)], r() * 6]); })();
+function starBurst(x, y, r, n, rot, col) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, rad = i % 2 ? r * 0.78 : r; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } ctx.closePath(); fillStroke(col, r * 0.06); ctx.restore(); }
+function priceTag(x, y, s, label, col, crossed, k) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.12); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-170, -70); ctx.lineTo(130, -70); ctx.lineTo(190, 0); ctx.lineTo(130, 70); ctx.lineTo(-170, 70); ctx.closePath(); fillStroke(col, 9);
+  circ(130, 0, 14); fillStroke('#fff', 6); text(label, -20, 4, 52, '#fff');
+  if (crossed) line([-160, 40, -160 + 320 * clamp(k), 40 - 80 * clamp(k)], 16, '#ff3b30');
+  ctx.restore();
+}
+function hourglass(x, y, s, k, t) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3) * 0.05); ctx.scale(s, s);
+  rr(-130, -230, 260, 34, 10); fillStroke('#8a5a36', 8); rr(-130, 196, 260, 34, 10); fillStroke('#8a5a36', 8);
+  const top = 1 - k;
+  ctx.beginPath(); ctx.moveTo(-100, -196); ctx.lineTo(100, -196); ctx.lineTo(12, 0); ctx.lineTo(100, 196); ctx.lineTo(-100, 196); ctx.lineTo(-12, 0); ctx.closePath(); fillStroke('rgba(220,240,255,0.35)', 0);
+  ctx.save(); ctx.clip();
+  const ty = lerp(-150, -10, 1 - top); ctx.fillStyle = '#f5c518'; ctx.beginPath(); ctx.moveTo(-100, ty); ctx.lineTo(100, ty); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+  const by = lerp(196, 60, k); ctx.beginPath(); ctx.moveTo(-100, 196); ctx.lineTo(100, 196); ctx.lineTo(0, by - 30); ctx.closePath(); ctx.fill();
+  line([0, 0, 0, 196], 6, '#f5c518'); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-100, -196); ctx.lineTo(100, -196); ctx.lineTo(12, 0); ctx.lineTo(100, 196); ctx.lineTo(-100, 196); ctx.lineTo(-12, 0); ctx.closePath(); fillStroke(null, 9);
+  ctx.restore();
+}
+const CTA_SHOTS = [
+  { cam: [1.0, 540, 1000, 1.1, 540, 980], punch: true, grade: 'day', draw(lt, u) {
+      village('day', lt);
+      for (const [cx, cy, sp, col, ph] of CONF) { const py = ((cy * H + lt * 520 * sp) % (H + 200)) - 100; ctx.save(); ctx.translate(cx + Math.sin(lt * 3 + ph) * 30, py); ctx.rotate(lt * 4 + ph); ctx.fillStyle = col; ctx.fillRect(-12, -6, 24, 12); ctx.restore(); }
+      const pop = easeOut(lt / 0.25); starBurst(540, 470, 230 * pop, 14, lt * 0.8, '#e0455a'); ctx.save(); ctx.translate(540, 470); ctx.scale(pop * (1 + 0.05 * Math.sin(lt * 14)), pop); text('PROMO', 0, 6, 110, YEL); ctx.restore();
+      drawMan(330, 900 - Math.abs(Math.sin(lt * 7)) * 50, 115, 'laugh', { armL: 2.8, bendL: 0.2, armR: 2.8, bendR: -0.2 });
+      priceTag(790, 900, 0.85, 'HARGA', '#7a7f8a', true, (lt - 0.4) / 0.4);
+      if (lt > 0.7) priceTag(800, 1080, 0.95 * easeOut((lt - 0.7) / 0.2), 'PROMO', '#e0455a', false, 0); } },
+  { cam: [1.0, 540, 1000, 1.12, 540, 1000], grade: 'alert', draw(lt, u) {
+      ctx.save(); ctx.filter = 'blur(10px)'; village('dusk', lt); ctx.restore();
+      closeHead(470, 930, 400, 'nervous', { sweat: true, rot: Math.sin(lt * 9) * 0.03 });
+      hourglass(890, 470, 0.75, u, lt);
+      if (lt > 0.4) text('SAMPAI BILA?', 540, 200, 84, YEL); } },
+  { cam: [1.0, 540, 950, 1.12, 560, 900], punch: true, grade: 'alert', draw(lt, u) {
+      info('HARGA NAIK?', lt);
+      for (let i = 0; i <= 5; i++) line([140, 1450 - i * 160, 960, 1450 - i * 160], 3, 'rgba(255,255,255,0.12)');
+      line([140, 1450, 960, 1450], 8, '#e9eef5'); line([140, 1450, 140, 560], 8, '#e9eef5');
+      const pts = [[140, 1300], [300, 1330], [430, 1310], [560, 1250], [700, 1050], [830, 820], [940, 600]], k = easeOut(u * 1.4) * (pts.length - 1);
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); let hx = pts[0][0], hy = pts[0][1];
+      for (let i = 1; i < pts.length; i++) { const f = clamp(k - (i - 1)); if (f <= 0) break; hx = lerp(pts[i - 1][0], pts[i][0], f); hy = lerp(pts[i - 1][1], pts[i][1], f); ctx.lineTo(hx, hy); }
+      ctx.lineWidth = 20; ctx.strokeStyle = '#ff3b30'; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.9); ctx.beginPath(); ctx.moveTo(0, -45); ctx.lineTo(38, 20); ctx.lineTo(-38, 20); ctx.closePath(); fillStroke('#ff3b30', 0); ctx.restore();
+      drawHead(250, 1560, 115, 'shock', {}); } },
+  { cam: [1.0, 540, 1000, 1.08, 540, 1020], punch: true, grade: 'day', draw(lt, u) {
+      const g = ctx.createRadialGradient(540, 1000, 50, 540, 1000, 1200); g.addColorStop(0, '#fff3c2'); g.addColorStop(1, '#f2a93b'); ctx.fillStyle = g; ctx.fillRect(-200, -200, W + 400, H + 400);
+      ctx.save(); ctx.translate(540, 1000); ctx.rotate(lt * 0.4); for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-90, -1400); ctx.lineTo(90, -1400); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill(); } ctx.restore();
+      text('TEKAN SEKARANG!', 540, 300, 92, YEL);
+      const tap = (lt * 2.2) % 1, press = tap < 0.25 ? Math.sin(tap / 0.25 * Math.PI) : 0;
+      if (tap < 0.5) for (let k = 0; k < 2; k++) { const rr2 = 180 + (tap * 2) * 260 + k * 60; circ(540, 900, rr2); ctx.lineWidth = 12; ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - tap * 2)})`; ctx.stroke(); }
+      glow(540, 900, 420, 'rgba(255,230,120,0.6)'); yellowBag(540, 930, 2.6 * (1 - press * 0.06));
+      const fy = 760 + press * 60; line([1100, fy - 300, 650, fy + 40], 50, OL); line([1100, fy - 300, 650, fy + 40], 36, SKIN); circ(650, fy + 40, 34); fillStroke(SKIN, 7);
+      const b = Math.sin(lt * 8) * 15; line([380 + b, 1350 + b, 230 + b, 1500 + b], 26, '#fff'); line([230 + b, 1410 + b, 230 + b, 1500 + b, 320 + b, 1500 + b], 26, '#fff'); } },
+];
+
 const GRADES = {
   day: () => vignette(0.25), dusk: () => vignette(0.4), night: () => { tint('rgba(20,30,80,0.18)'); vignette(0.55); },
   dark: () => { tint('rgba(10,10,30,0.35)'); vignette(0.75); }, morning: () => { tint('rgba(120,140,170,0.12)'); vignette(0.35); },
-  warm: () => { tint('rgba(255,150,60,0.12)'); vignette(0.45); }, info: () => vignette(0.35), angry: () => vignette(0.5), down: () => { tint('rgba(40,50,70,0.3)'); vignette(0.6); },
+  alert: () => { tint('rgba(200,30,30,0.12)'); vignette(0.55); }, warm: () => { tint('rgba(255,150,60,0.12)'); vignette(0.45); }, info: () => vignette(0.35), angry: () => vignette(0.5), down: () => { tint('rgba(40,50,70,0.3)'); vignette(0.6); },
 };
 
 function drawCaption(t) {
@@ -361,6 +418,13 @@ window.ready = (async () => {
   DURATION = mapT(77.0); window.DURATION = DURATION;
   SHOTS.forEach(sh => sh.t = mapT(sh.t));
   for (let i = SHOTS.length - 1; i >= 0; i--) { const end = i < SHOTS.length - 1 ? SHOTS[i + 1].t : DURATION; if (end - SHOTS[i].t < 0.3) SHOTS.splice(i, 1); }
+  SHOTS.forEach((sh, i) => sh.end = i < SHOTS.length - 1 ? SHOTS[i + 1].t : DURATION);
+  // v3: urgency CTA replaces old ending
+  const CT = await (await fetch('cta.json')).json();
+  CAPS = CAPS.filter(c => c.t < CT.cut).concat(CT.words);
+  for (let i = SHOTS.length - 1; i >= 0; i--) if (SHOTS[i].t >= CT.cut - 0.05) SHOTS.splice(i, 1);
+  CTA_SHOTS.forEach((sh, i) => { sh.t = CT.shots[i]; SHOTS.push(sh); });
+  DURATION = CT.dur; window.DURATION = DURATION;
   SHOTS.forEach((sh, i) => sh.end = i < SHOTS.length - 1 ? SHOTS[i + 1].t : DURATION);
   window.SHOTS_MID = SHOTS.map(sh => sh.t + (sh.end - sh.t) * 0.7);
   renderAt(0); return true;
