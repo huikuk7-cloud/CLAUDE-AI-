@@ -25,7 +25,7 @@ const COLORS = ["#35E0FF", "#7CFF5B", "#FFE53B", "#FFFFFF"];
 const items = out.map((o, i) => {
   const start = Math.max(0.12, o.s);
   const next = out[i + 1] ? out[i + 1].s : o.e + 0.5;
-  const end = Math.min(next, Math.max(o.e + 0.35, start + 0.18), 57.25);
+  const end = Math.max(start + 0.11, Math.min(next, Math.max(o.e + 0.35, start + 0.18), 57.25));
   const text = o.w.toUpperCase();
   const size = Math.round(Math.min(132, 880 / (0.5 * Math.max(4, text.length))));
   return { id: `cw${i}`, text, start: +start.toFixed(3), end: +end.toFixed(3), color: COLORS[i % 4], size };

@@ -1,5 +1,11 @@
 // Skeleton Shilajit: Three.js world driven by HyperFrames time (pure function of t).
 import * as THREE from "./three.module.js";
+import { RoomEnvironment } from "./jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "./jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "./jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "./jsm/postprocessing/UnrealBloomPass.js";
+import { BokehPass } from "./jsm/postprocessing/BokehPass.js";
+import { OutputPass } from "./jsm/postprocessing/OutputPass.js";
 
 // ---------------------------------------------------------------- utils
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -21,20 +27,28 @@ const radialTex = canvasTex(128, 128, (g, w) => {
   g.fillStyle = gr; g.fillRect(0, 0, w, w);
 });
 
+const noiseTex = canvasTex(256, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 128 + (hash(i * 0.37) - 0.5) * 90 + Math.sin(i * 0.013) * 20; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); });
+noiseTex.colorSpace = THREE.NoColorSpace; noiseTex.wrapS = noiseTex.wrapT = THREE.RepeatWrapping;
+
 export function buildWorld(canvas, shotsSpec) {
   const W = 1080, H = 1920;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xdff1ff, 18, 60);
+  scene.fog = new THREE.Fog(0xdff1ff, 26, 80);
   const camera = new THREE.PerspectiveCamera(34, W / H, 0.05, 200);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.28;
 
   // ---------------------------------------------------------- lights
-  const hemi = new THREE.HemisphereLight(0xe6f4ff, 0x7aa860, 1.15); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0d8, 2.5); sun.position.set(-3, 6, 5); scene.add(sun);
+  const hemi = new THREE.HemisphereLight(0xe6f4ff, 0x7aa860, 0.7); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.7); sun.position.set(-3, 6, 5); scene.add(sun); scene.add(sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
+  Object.assign(sun.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 20 }); sun.shadow.camera.updateProjectionMatrix();
   const rim = new THREE.DirectionalLight(0xcfe8ff, 1.4); rim.position.set(3, 3, -4); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(2, 1.5, 4); scene.add(fill);
 
@@ -57,17 +71,17 @@ export function buildWorld(canvas, shotsSpec) {
 
   // ---------------------------------------------------------- materials
   const M = {
-    bone: new THREE.MeshStandardMaterial({ color: 0xb8ad98, roughness: 0.55, metalness: 0.0, emissive: 0x000000 }),
-    skull: new THREE.MeshStandardMaterial({ color: 0xb8ad98, roughness: 0.5, transparent: true, opacity: 1 }),
+    bone: new THREE.MeshPhysicalMaterial({ color: 0xb8ad98, roughness: 0.42, metalness: 0.0, emissive: 0x000000, clearcoat: 0.15, clearcoatRoughness: 0.6, bumpMap: noiseTex, bumpScale: 0.8 }),
+    skull: new THREE.MeshPhysicalMaterial({ color: 0xb8ad98, roughness: 0.4, transparent: true, opacity: 1, clearcoat: 0.35, clearcoatRoughness: 0.45, bumpMap: noiseTex, bumpScale: 0.6 }),
     dark: new THREE.MeshBasicMaterial({ color: 0x1b1411 }),
-    eye: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }),
+    eye: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, clearcoat: 1 }),
     pupil: new THREE.MeshBasicMaterial({ color: 0x111111 }),
     brow: new THREE.MeshStandardMaterial({ color: 0x2a1a12, roughness: 0.8 }),
     teeth: new THREE.MeshStandardMaterial({ color: 0xfaf6ea, roughness: 0.3 }),
-    songkok: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92, metalness: 0.05 }),
+    songkok: new THREE.MeshPhysicalMaterial({ color: 0x121214, roughness: 0.88, sheen: 1, sheenColor: new THREE.Color(0x5a5a6a), sheenRoughness: 0.35 }),
     muscle: new THREE.MeshStandardMaterial({ color: 0xe0606a, roughness: 0.45, transparent: true, opacity: 0.6, emissive: 0x5a0a10, depthWrite: false }),
     brain: new THREE.MeshStandardMaterial({ color: 0x8fd2ff, emissive: 0x2a8cff, emissiveIntensity: 1.5, roughness: 0.3, transparent: true, opacity: 0.0 }),
-    shadow: new THREE.MeshBasicMaterial({ map: radialTex, color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }),
+    shadow: new THREE.MeshBasicMaterial({ map: radialTex, color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false }),
   };
   const shellMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.FrontSide,
@@ -84,22 +98,35 @@ export function buildWorld(canvas, shotsSpec) {
   const shell = (geo, parent, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, shellMat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.renderOrder = 10; parent.add(m); SK.shells.push(m); return m; };
   const muscle = (parent, x, y, z, sx, sy, sz, order) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), M.muscle); m.position.set(x, y, z); m.userData = { base: new THREE.Vector3(sx, sy, sz), order }; m.renderOrder = 5; parent.add(m); SK.muscles.push(m); return m; };
 
+  const boneGeoCache = {};
+  const longBone = (len, r, parent, x = 0, z = 0) => {
+    const key = len + ":" + r;
+    if (!boneGeoCache[key]) {
+      const pts = []; const N = 18;
+      for (let i = 0; i <= N; i++) { const u = i / N; const end = Math.min(u, 1 - u); const bulge = 1 + 0.9 * Math.exp(-Math.pow(end / 0.07, 2)) + 0.25 * Math.exp(-Math.pow(end / 0.2, 2)); pts.push(new THREE.Vector2(Math.max(0.0005, r * bulge * (i === 0 || i === N ? 0.25 : 1)), -u * len)); }
+      boneGeoCache[key] = new THREE.LatheGeometry(pts, 14);
+    }
+    const m = new THREE.Mesh(boneGeoCache[key], M.bone); m.position.set(x, 0, z); parent.add(m); return m;
+  };
   const root = new THREE.Group(); scene.add(root); SK.root = root;
   const hips = J("hips", root, 0, 0.95, 0);
   // pelvis
-  const pelvis = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.03, 10, 28), M.bone); pelvis.rotation.x = Math.PI / 2; pelvis.scale.set(1.25, 0.8, 1); hips.add(pelvis);
-  sphere(0.07, M.bone, hips, 0.11, 0.04, -0.01, 0.9, 1.1, 0.45); sphere(0.07, M.bone, hips, -0.11, 0.04, -0.01, 0.9, 1.1, 0.45);
+  for (const s of [-1, 1]) { const wing = new THREE.Mesh(new THREE.SphereGeometry(0.08, 22, 14, 0, Math.PI), M.bone); wing.scale.set(1, 1.05, 0.42); wing.rotation.set(0, s * 0.9 + (s > 0 ? Math.PI : 0), 0); wing.position.set(s * 0.09, 0.05, -0.01); wing.material.side = THREE.DoubleSide; hips.add(wing); }
+  const sac = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 12), M.bone); sac.rotation.x = Math.PI; sac.position.set(0, 0.0, -0.045); hips.add(sac);
+  const pub = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 24, Math.PI), M.bone); pub.rotation.set(Math.PI / 2 + 0.35, 0, Math.PI); pub.position.set(0, -0.04, 0.0); hips.add(pub);
+  for (const s of [-1, 1]) sphere(0.03, M.bone, hips, s * 0.1, -0.02, 0.0, 1, 1, 1);
   // spine
   const spine = J("spine", hips, 0, 0.06, -0.02);
-  for (let i = 0; i < 6; i++) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.035, 12), M.bone); v.position.y = 0.025 + i * 0.045; spine.add(v); }
+  for (let i = 0; i < 6; i++) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.035, 12), M.bone); v.position.y = 0.025 + i * 0.045; spine.add(v); const sp = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.022, 0.03), M.bone); sp.position.set(0, 0.022 + i * 0.045, -0.03); spine.add(sp); const tp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.01, 0.012), M.bone); tp.position.set(0, 0.025 + i * 0.045, -0.012); spine.add(tp); }
   const chest = J("chest", spine, 0, 0.28, 0);
   for (let i = 0; i < 6; i++) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.03, 10), M.bone); v.position.set(0, 0.02 + i * 0.04, -0.01); chest.add(v); }
-  // ribs (open at front)
+  // ribs: curved tubes from spine round to the sternum
   for (let i = 0; i < 7; i++) {
-    const r = 0.13 - Math.abs(i - 2.5) * 0.012;
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0105, 6, 26, Math.PI * 1.72), M.bone);
-    rib.rotation.x = Math.PI / 2 + 0.28; rib.rotation.z = -Math.PI / 2 - Math.PI * 0.86 + Math.PI; rib.scale.set(1, 0.78, 1);
-    rib.position.set(0, 0.24 - i * 0.032, 0.035); chest.add(rib);
+    const r = 0.135 - Math.abs(i - 2.2) * 0.011, y0 = 0.25 - i * 0.032;
+    for (const sd of [-1, 1]) {
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(sd * 0.018, y0, -0.025), new THREE.Vector3(sd * r * 0.8, y0 - 0.006, -0.03), new THREE.Vector3(sd * r, y0 - 0.025, 0.04), new THREE.Vector3(sd * r * 0.78, y0 - 0.055, 0.11), new THREE.Vector3(sd * 0.03, y0 - 0.075 - i * 0.004, 0.137)]);
+      const rib = new THREE.Mesh(new THREE.TubeGeometry(c, 36, 0.0092, 6), M.bone); rib.scale.set(1, 1, 1); chest.add(rib);
+    }
   }
   const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.17, 0.018), M.bone); sternum.position.set(0, 0.15, 0.135); sternum.rotation.x = -0.15; chest.add(sternum);
   // clavicles
@@ -136,11 +163,11 @@ export function buildWorld(canvas, shotsSpec) {
   const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.03, 3), M.dark); nose.rotation.z = Math.PI; nose.position.set(0, -0.045, 0.125); skull.add(nose);
   // upper teeth (fixed) + jaw with lower teeth (curve controls smile)
   SK.upperTeeth = []; SK.lowerTeeth = [];
-  for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 0.0118; const t = new THREE.Mesh(new THREE.BoxGeometry(0.0098, 0.014, 0.012), M.teeth); t.position.set(x, -0.08, 0.116 - x * x * 3.5); skull.add(t); SK.upperTeeth.push(t); }
+  for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 0.0118; const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.0052, 0.007, 3, 8), M.teeth); t.scale.set(1, 1, 0.8); t.position.set(x, -0.08, 0.116 - x * x * 3.5); skull.add(t); SK.upperTeeth.push(t); }
   const jaw = new THREE.Group(); jaw.position.set(0, -0.07, 0.0); skull.add(jaw); SK.jaw = jaw;
   const jawBone = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.016, 8, 20, Math.PI), M.skull); jawBone.rotation.x = Math.PI / 2; jawBone.rotation.z = Math.PI; jawBone.position.set(0, -0.035, 0.035); jaw.add(jawBone);
   const chin = sphere(0.03, M.skull, jaw, 0, -0.04, 0.095, 1.3, 0.8, 0.8);
-  for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 0.0118; const t = new THREE.Mesh(new THREE.BoxGeometry(0.0098, 0.013, 0.012), M.teeth); t.position.set(x, -0.024, 0.11 - x * x * 3.5); jaw.add(t); SK.lowerTeeth.push({ m: t, x }); }
+  for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 0.0118; const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.005, 0.006, 3, 8), M.teeth); t.scale.set(1, 1, 0.8); t.position.set(x, -0.024, 0.11 - x * x * 3.5); jaw.add(t); SK.lowerTeeth.push({ m: t, x }); }
   // songkok
   const songkok = new THREE.Group(); songkok.position.set(0, 0.112, -0.012); songkok.rotation.x = -0.14; skull.add(songkok);
   const sk1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.104, 0.062, 40), M.songkok); sk1.scale.set(1.0, 1, 0.92); songkok.add(sk1);
@@ -155,18 +182,18 @@ export function buildWorld(canvas, shotsSpec) {
   for (const [side, s] of [["L", 1], ["R", -1]]) {
     const sh = J("shoulder" + side, chest, s * 0.17, 0.25, 0.0);
     sphere(0.03, M.bone, sh, 0, 0, 0);
-    capsule(0.02, 0.26, M.bone, sh);
+    longBone(0.29, 0.0155, sh);
     shell(new THREE.CapsuleGeometry(0.052, 0.24, 6, 16), sh, 0, -0.14, 0);
     muscle(sh, 0, -0.02, 0.0, 0.055, 0.05, 0.05, 1); // deltoid
     muscle(sh, 0, -0.13, 0.025, 0.035, 0.085, 0.035, 2); // biceps
     const el = J("elbow" + side, sh, 0, -0.29, 0);
     sphere(0.024, M.bone, el, 0, 0, 0);
-    const fa1 = capsule(0.012, 0.23, M.bone, el); fa1.position.x = 0.012; const fa2 = capsule(0.011, 0.23, M.bone, el); fa2.position.x = -0.012;
+    longBone(0.26, 0.0095, el, 0.012, 0); longBone(0.26, 0.0085, el, -0.012, 0.004);
     shell(new THREE.CapsuleGeometry(0.042, 0.22, 6, 16), el, 0, -0.13, 0);
     muscle(el, 0, -0.07, 0.01, 0.03, 0.07, 0.03, 3);
     const hand = J("hand" + side, el, 0, -0.27, 0);
     sphere(0.028, M.bone, hand, 0, -0.02, 0, 1, 1.1, 0.5);
-    for (let f = 0; f < 4; f++) { const fg = capsule(0.0065, 0.05, M.bone, hand, 0); fg.position.set((f - 1.5) * 0.013, -0.065, 0.0); }
+    for (let f = 0; f < 4; f++) { const fg = new THREE.Group(); fg.position.set((f - 1.5) * 0.013, -0.045, 0.0); fg.rotation.x = -0.25; hand.add(fg); capsule(0.0062, 0.026, M.bone, fg); const f2 = new THREE.Group(); f2.position.y = -0.034; f2.rotation.x = -0.35; fg.add(f2); capsule(0.0055, 0.02, M.bone, f2); }
     const th = capsule(0.007, 0.04, M.bone, hand, 0); th.position.set(-s * 0.03, -0.035, 0.012); th.rotation.z = s * 0.6;
     SK.arm[side] = { sh, el, hand };
   }
@@ -174,12 +201,12 @@ export function buildWorld(canvas, shotsSpec) {
   for (const [side, s] of [["L", 1], ["R", -1]]) {
     const th = J("thigh" + side, hips, s * 0.1, -0.02, 0);
     sphere(0.032, M.bone, th, 0, 0, 0);
-    capsule(0.022, 0.4, M.bone, th);
+    longBone(0.45, 0.018, th);
     shell(new THREE.CapsuleGeometry(0.06, 0.34, 6, 16), th, 0, -0.24, 0);
     muscle(th, 0, -0.18, 0.03, 0.05, 0.13, 0.045, 7);
     const kn = J("knee" + side, th, 0, -0.45, 0);
     sphere(0.028, M.bone, kn, 0, 0, 0.005);
-    capsule(0.017, 0.38, M.bone, kn); const fib = capsule(0.008, 0.36, M.bone, kn); fib.position.x = s * 0.022;
+    longBone(0.44, 0.0155, kn); longBone(0.42, 0.0065, kn, s * 0.022, -0.004);
     shell(new THREE.CapsuleGeometry(0.052, 0.36, 6, 16), kn, 0, -0.21, 0);
     muscle(kn, 0, -0.12, -0.03, 0.04, 0.09, 0.04, 8);
     const ft = J("foot" + side, kn, 0, -0.44, 0);
@@ -244,7 +271,7 @@ export function buildWorld(canvas, shotsSpec) {
     const net = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.4, 36, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.35 })); net.position.set(0, 1.2, -20.2); g.add(net);
     // trees + hills
     const leaf = new THREE.MeshStandardMaterial({ color: 0x2f8f3a, roughness: 0.9 }); const leaf2 = new THREE.MeshStandardMaterial({ color: 0x3fa64a, roughness: 0.9 }); const trunk = new THREE.MeshStandardMaterial({ color: 0x7a5534 });
-    for (let i = 0; i < 26; i++) { const x = -40 + i * 3.2 + hash(i) * 1.5, z = -30 - hash(i + 9) * 6; const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2.5, 8), trunk); t.position.set(x, 1.25, z); g.add(t); const c = new THREE.Mesh(new THREE.SphereGeometry(1.8 + hash(i * 5) * 0.9, 14, 10), i % 2 ? leaf : leaf2); c.position.set(x, 3.4 + hash(i) * 0.8, z); g.add(c); }
+    for (let i = 0; i < 26; i++) { const x = -40 + i * 3.2 + hash(i) * 1.5, z = -30 - hash(i + 9) * 6; const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 2.5, 8), trunk); t.position.set(x, 1.25, z); g.add(t); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 + hash(i * 5 + k) * 0.8, 1), (i + k) % 2 ? leaf : leaf2); c.position.set(x + (k - 1) * 0.9, 3.3 + hash(i + k) * 0.9 + (k === 1 ? 0.7 : 0), z + hash(k + i) * 0.6); g.add(c); } }
     for (let i = 0; i < 4; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(18, 24, 12), new THREE.MeshStandardMaterial({ color: 0x79b874, roughness: 1 })); h.scale.set(1.6, 0.35, 1); h.position.set(-45 + i * 30, -2, -55); g.add(h); }
     // bench
     const wood = new THREE.MeshStandardMaterial({ color: 0xc98b4e, roughness: 0.7 }); const metal = new THREE.MeshStandardMaterial({ color: 0x3e6fb0, roughness: 0.4, metalness: 0.4 });
@@ -420,7 +447,7 @@ export function buildWorld(canvas, shotsSpec) {
   const wpos = (obj, out = new THREE.Vector3(), lx = 0, ly = 0, lz = 0) => { obj.updateWorldMatrix(true, false); return out.set(lx, ly, lz).applyMatrix4(obj.matrixWorld); };
   function pathPoint(pts, u) { const n = pts.length - 1; const f = clamp(u) * n; const i = Math.min(n - 1, Math.floor(f)); return tmpV.copy(pts[i]).lerp(pts[i + 1], f - i); }
 
-  function setVisibleSet(name) { for (const k of ["field", "office", "park"]) sets[k].visible = k === name; sets.bench.visible = name === "field"; sky.visible = name !== "office"; clouds.visible = name !== "office"; scene.fog.near = name === "office" ? 30 : 18; }
+  function setVisibleSet(name) { for (const k of ["field", "office", "park"]) sets[k].visible = k === name; sets.bench.visible = name === "field"; sky.visible = name !== "office"; clouds.visible = name !== "office"; scene.fog.near = name === "office" ? 40 : 26; }
 
   // ---------------------------------------------------------- per-frame state application
   function applyShot(shot, t) {
@@ -473,6 +500,8 @@ export function buildWorld(canvas, shotsSpec) {
     camera.position.set(tgt.x + dist * Math.cos(el) * Math.sin(az), tgt.y + dist * Math.sin(el), tgt.z + dist * Math.cos(el) * Math.cos(az));
     camera.lookAt(tgt);
     camera.updateMatrixWorld();
+    focusDist = camera.position.distanceTo(tgt);
+    sun.position.set(root.position.x - 3, 6, root.position.z + 5); sun.target.position.copy(root.position); sun.target.position.y = 0.9; sun.target.updateMatrixWorld();
     // billboards
     for (const b of [jar, box]) b.quaternion.copy(camera.quaternion);
     for (const f of fogs) f.material = fogMat;
@@ -529,13 +558,38 @@ export function buildWorld(canvas, shotsSpec) {
     },
   };
 
+  // ---------------------------------------------------------- shadows
+  root.traverse((o) => { if (o.isMesh && (o.material === M.bone || o.material === M.skull || o.material === M.songkok)) o.castShadow = true; });
+  for (const k of ["field", "office", "park"]) sets[k].traverse((o) => { if (o.isMesh) { o.receiveShadow = true; if (!(o.geometry.type === "PlaneGeometry")) o.castShadow = true; } });
+
+  // ---------------------------------------------------------- post: depth of field + bloom
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  const bokeh = new BokehPass(scene, camera, { focus: 2.0, aperture: 0.004, maxblur: 0.006 });
+  composer.addPass(bokeh);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.16, 0.3, 1.15);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  composer.renderToScreen = false;
+  const copyMat = new THREE.ShaderMaterial({ uniforms: { src: { value: null } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0);} ",
+    fragmentShader: "uniform sampler2D src; varying vec2 vUv; void main(){ gl_FragColor = texture2D(src, vUv); }" });
+  const copyScene = new THREE.Scene(); copyScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copyMat));
+  let focusDist = 2.0;
+  function renderPost(target) {
+    bokeh.uniforms.focus.value = focusDist; bokeh.uniforms.aperture.value = 0.0022 / Math.max(0.6, focusDist); bokeh.uniforms.maxblur.value = 0.005;
+    composer.render();
+    copyMat.uniforms.src.value = composer.readBuffer.texture;
+    renderer.setRenderTarget(target); renderer.render(copyScene, quadCam);
+  }
+
   // ---------------------------------------------------------- render with dissolves
-  const rtA = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
-  const rtB = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+  const rtA = new THREE.WebGLRenderTarget(W, H);
+  const rtB = new THREE.WebGLRenderTarget(W, H);
   const quadScene = new THREE.Scene(); const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mixMat = new THREE.ShaderMaterial({ uniforms: { a: { value: rtA.texture }, b: { value: rtB.texture }, k: { value: 0 } }, depthTest: false, depthWrite: false,
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0);} ",
-    fragmentShader: "uniform sampler2D a; uniform sampler2D b; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = mix(texture2D(a,vUv), texture2D(b,vUv), k);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n} " });
+    fragmentShader: "uniform sampler2D a; uniform sampler2D b; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = mix(texture2D(a,vUv), texture2D(b,vUv), k); } ", toneMapped: false });
   quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mixMat));
 
   const shots = shotsSpec.shots;
@@ -546,10 +600,10 @@ export function buildWorld(canvas, shotsSpec) {
     let i = shots.findIndex((s) => t >= s.t0 && t < s.t1); if (i < 0) i = t < shots[0].t0 ? 0 : shots.length - 1;
     const cur = shots[i];
     const inX = i > 0 && t < cur.t0 + XF && !cur.cut;
-    if (!inX) { applyShot(cur, t); renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
+    if (!inX) { applyShot(cur, t); renderPost(null); return; }
     const prev = shots[i - 1];
-    applyShot(prev, t); renderer.setRenderTarget(rtA); renderer.render(scene, camera);
-    applyShot(cur, t); renderer.setRenderTarget(rtB); renderer.render(scene, camera);
+    applyShot(prev, t); renderPost(rtA);
+    applyShot(cur, t); renderPost(rtB);
     mixMat.uniforms.k.value = ease((t - cur.t0) / XF);
     renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
   }
