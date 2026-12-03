@@ -8,6 +8,7 @@ Claude Code baca folder `.claude/skills/` secara automatik setiap kali sesi berm
 | Skill | Folder | Style | Contoh projek |
 |---|---|---|---|
 | STICKMAN CLOSE UP | `stickman-close-up/` | 9:16, watak stickman kartun kepala besar, close-up muka yang ekstrem, kamera sentiasa push-in, caption satu perkataan dengan kata kunci kuning, infografik | `stickman-magnesium/` (branch `claude/dazzling-wozniak-9h4g16`) |
+| PROMOTE VIDEO AI | `promote-video-ai/` | 9:16 reel promo AI (HyperFrames): latar krim + titik, kad terapung, tipografi kinetik (perkataan dakwat ikut suara, slot roll, huruf CTA melantun), caption satu-satu dengan chip oren, UI sebagai bukti, klip 2D canvas terang, tiada hard cut, tiada muzik, VO -14 LUFS | `claude-reel-ms/` (branch `claude/cool-tesla-smho0o`) |
 
 ## Belum jadi skill (nota style sahaja)
 
