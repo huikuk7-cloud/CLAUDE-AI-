@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #tr-root { position: absolute; inset: 0; }
+    #tr-row { position: absolute; left: 0; width: 1080px; top: 420px; display: flex; justify-content: center; gap: 14px; }
+    .st { position: relative; height: 62px; width: 62px; border-radius: 31px; background: #2a2f45; border: 3px solid #3b4260; color: #c9cfe8; font: 800 28px/56px "Outfit"; text-align: center; overflow: hidden; white-space: nowrap; }
+    .st .n, .st .lb, .st .ck { position: absolute; top: 0; height: 56px; line-height: 56px; }
+    .st .n { left: 0; width: 56px; text-align: center; }
+    .st .lb { left: 52px; font: 800 24px/56px "Outfit"; letter-spacing: 0.08em; opacity: 0; }
+    .st .ck { left: 0; width: 56px; opacity: 0; }
+    .st .ck::after { content: ""; position: absolute; left: 20px; top: 12px; width: 12px; height: 24px; border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(40deg); }
+  </style>
+  <div id="tr-root" data-composition-id="tracker" data-width="1080" data-height="1920">
+    <div id="tr-row" data-layout-ignore>
+      <div id="tr1" class="st"><span class="n">1</span><span class="lb">MUAT TURUN</span><span class="ck"></span></div>
+      <div id="tr2" class="st"><span class="n">2</span><span class="lb">FOLDER</span><span class="ck"></span></div>
+      <div id="tr3" class="st"><span class="n">3</span><span class="lb">PASANG</span><span class="ck"></span></div>
+      <div id="tr4" class="st"><span class="n">4</span><span class="lb">GAYA</span><span class="ck"></span></div>
+      <div id="tr5" class="st"><span class="n">5</span><span class="lb">EDIT</span><span class="ck"></span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#tr-row .st", { opacity: 0, y: -30, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, stagger: 0.05, ease: "back.out(2)" }, 0.0);
+      const W = { 1: 250, 2: 190, 3: 200, 4: 160, 5: 150 };
+      const act = [0.42, 8.18, 23.48, 30.0, 38.86];
+      act.forEach((t, i) => {
+        const id = "#tr" + (i + 1);
+        tl.to(id, { width: W[i + 1], backgroundColor: "#355cff", borderColor: "#8ea4ff", color: "#fff", duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, t);
+        tl.to(id + " .lb", { opacity: 1, duration: 0.25, immediateRender: false }, t + 0.12);
+        tl.to(id, { scale: 1.12, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, t);
+        const done = act[i + 1];
+        if (done) {
+          tl.to(id, { width: 62, backgroundColor: "#2f9e5b", borderColor: "#6fd39a", duration: 0.35, ease: "power3.inOut", immediateRender: false }, done - 0.1);
+          tl.to([id + " .lb", id + " .n"], { opacity: 0, duration: 0.15, immediateRender: false }, done - 0.1);
+          tl.fromTo(id + " .ck", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)", immediateRender: false }, done + 0.1);
+        }
+      });
+      tl.to("#tr-row", { opacity: 0, y: -30, duration: 0.25, ease: "power2.in" }, 48.8);
+      window.__timelines["tracker"] = tl;
+    })();
+  </script>
+</template>
