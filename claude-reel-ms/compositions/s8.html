@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s8-icon { position: absolute; left: 420px; top: 500px; width: 240px; height: 240px; border-radius: 64px; background: #fff; box-shadow: 0 30px 60px rgba(120,60,20,0.22); }
+    #s8-icon span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 120px "JetBrains Mono"; color: var(--color-accent); }
+    #s8-chip { left: 0; width: 1080px; top: 800px; text-align: center; }
+    #s8-chip .chip { position: relative; font-size: 32px; }
+    .s8-m { width: 120px; height: 160px; border-radius: 18px; left: 480px; top: 540px; }
+  </style>
+  <div id="root" data-composition-id="s8" data-width="1080" data-height="1920">
+    <div id="s8-m0" class="card s8-m"><canvas data-mini="koi" width="120" height="160"></canvas></div>
+    <div id="s8-m1" class="card s8-m"><canvas data-mini="bedtime" width="120" height="160"></canvas></div>
+    <div id="s8-m2" class="card s8-m"><canvas data-mini="cartoon" width="120" height="160"></canvas></div>
+    <div id="s8-m3" class="card s8-m"><canvas data-mini="filmRain" width="120" height="160"></canvas></div>
+    <div id="s8-icon"><span>{ }</span></div>
+    <div id="s8-chip" class="abs"><span class="chip dark">skill.md · <span style="color:#ff9e6b">sama</span> · setiap kali</span></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      R.popIn(tl, "#s8-icon", 0.0, { from: 0.2, ease: "back.out(2.4)", dur: 0.55 });
+      // four reels orbit out of the same icon
+      const ang = [-150, -30, 30, 150];
+      ["#s8-m0", "#s8-m1", "#s8-m2", "#s8-m3"].forEach((s, i) => {
+        const a = ang[i] * Math.PI / 180;
+        tl.fromTo(s, { opacity: 0, x: 0, y: 0, scale: 0.2, rotation: 0 }, { opacity: 1, x: Math.cos(a) * 300, y: Math.sin(a) * 230 + 40, scale: 1, rotation: ang[i] / 12, duration: 0.5, ease: "back.out(1.6)" }, 0.3 + i * 0.07);
+      });
+      R.popIn(tl, "#s8-chip", 0.34, { from: 0.7, y: 30 });
+      tl.fromTo("#s8-icon", { rotation: 0 }, { rotation: 360, duration: 0.6, ease: "power2.inOut" }, 0.95);
+      R.minis(tl, document.getElementById("s8-icon").parentNode, 1.8);
+      // exit: zoom through the icon (the editor is revealed behind it next)
+      ["#s8-m0", "#s8-m1", "#s8-m2", "#s8-m3", "#s8-chip"].forEach((s) => tl.to(s, { opacity: 0, scale: 0.5, duration: 0.18, ease: "power3.in" }, 1.48));
+      tl.to("#s8-icon", { scale: 6, opacity: 0, duration: 0.32, ease: "power3.in" }, 1.48);
+      window.__timelines["s8"] = tl;
+    })();
+  </script>
+</template>

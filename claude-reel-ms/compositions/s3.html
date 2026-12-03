@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s3-card { left: 150px; top: 320px; width: 740px; height: 600px; }
+    #s3-code { position: absolute; left: 0; top: 0; width: 370px; height: 600px; background: rgba(20,18,30,0.86); padding: 96px 26px; font: 500 21px/1.75 "JetBrains Mono"; color: #c8c2d0; white-space: pre; }
+    #s3-code b { color: #8fd3ff; font-weight: 500; } #s3-code u { color: #7ee0a1; text-decoration: none; } #s3-code s { color: #ffb38a; text-decoration: none; }
+    #s3-tagA { left: 28px; top: 28px; font-size: 28px; }
+    #s3-strike { position: absolute; left: 22px; top: 50px; width: 190px; height: 6px; background: var(--color-accent); border-radius: 3px; }
+    #s3-tagB { left: 28px; top: 28px; font-size: 28px; }
+    #s3-bar { left: 150px; top: 950px; width: 740px; height: 110px; }
+    #s3-bar .lbl { position: absolute; left: 34px; top: 34px; font: 800 34px "Outfit"; color: var(--color-ink); }
+    #s3-bar .trk { position: absolute; left: 420px; top: 50px; width: 200px; height: 12px; border-radius: 6px; background: #efe6dc; }
+    #s3-zero { position: absolute; left: 650px; top: 18px; font: 900 64px "JetBrains Mono"; color: var(--color-ink); }
+    #s3-x { position: absolute; left: 640px; top: 8px; width: 80px; height: 90px; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-card" class="card">
+      <canvas data-mini="koi" width="740" height="600"></canvas>
+      <div id="s3-code"><s>for</s> (koi <s>of</s> kolam) {
+  <b>renang</b>(koi, t);
+  <u>riak</u>(air, t * 0.4);
+}
+<b>lukis</b>(teratai);
+<s>const</s> cahaya = <u>sin</u>(t);
+<b>render</b>(30fps);</div>
+      <div id="s3-tagA" class="chip light">AI video</div>
+      <div id="s3-strike"></div>
+      <div id="s3-tagB" class="chip dark">&lt;/&gt; kod</div>
+    </div>
+    <div id="s3-bar" class="pill">
+      <div class="lbl">kredit video digunakan</div>
+      <div class="trk"></div>
+      <div id="s3-zero">0</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      const root = document.getElementById("s3-card");
+      // card arrives where the phone preview flew to
+      tl.fromTo("#s3-card", { opacity: 0, scale: 0.55, y: 120, filter: "blur(14px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0.0);
+      R.popIn(tl, "#s3-tagA", 0.28, { from: 0.4 });
+      R.drawX(tl, "#s3-strike", 0.62, 0.3);
+      tl.to(["#s3-tagA", "#s3-strike"], { opacity: 0, y: -20, filter: "blur(6px)", duration: 0.15, ease: "power3.in" }, 1.28);
+      // "tapi kod": code layer wipes over the left half, tag swaps
+      tl.fromTo("#s3-code", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "power3.out" }, 1.36);
+      R.popIn(tl, "#s3-tagB", 1.55, { from: 0.3, ease: "back.out(2.5)" });
+      // credits bar
+      R.slideIn(tl, "#s3-bar", 2.3, { y: 60 });
+      tl.fromTo("#s3-zero", { scale: 1 }, { scale: 1.6, color: "#f2662b", duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1 }, 2.85);
+      tl.fromTo("#s3-zero", { rotation: 0 }, { rotation: 0, keyframes: [{ rotation: -10, duration: 0.06 }, { rotation: 10, duration: 0.06 }, { rotation: 0, duration: 0.06 }] }, 3.55);
+      R.minis(tl, root, 4.2);
+      // exit: card shrinks toward the fan, bar drops
+      tl.to("#s3-card", { scale: 0.32, y: 160, rotation: -10, opacity: 0, filter: "blur(6px)", duration: 0.28, ease: "power3.in" }, 3.92);
+      R.blurOut(tl, "#s3-bar", 3.9, { y: 60 });
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

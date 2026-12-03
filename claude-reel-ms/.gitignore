@@ -1,0 +1,5 @@
+.snap/
+.hyperframes/
+node_modules/
+renders/
+*.log

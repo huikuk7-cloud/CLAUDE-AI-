@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .s4-c { width: 250px; height: 340px; top: 640px; left: 415px; border-radius: 28px; }
+    #s4-slot { position: absolute; left: 0; width: 1080px; top: 465px; height: 130px; overflow: hidden; text-align: center; }
+    #s4-roll { position: absolute; left: 0; width: 1080px; top: 0; }
+    #s4-roll div { height: 150px; font: 700 italic 100px/130px "Fraunces"; color: var(--color-accent); }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-h" class="h1" style="top:360px"><span id="s4-a" class="w">Gaya</span> <span id="s4-b" class="w">apa</span> <span id="s4-c" class="w">pun?</span></div>
+    <div id="s4-slot"><div id="s4-roll" data-layout-ignore><div>kartun</div><div>koi</div><div>filem</div><div>angkasa</div><div>cerita</div><div>semua boleh</div></div></div>
+    <div id="s4-c0" class="card s4-c"><canvas data-mini="koi" width="250" height="340"></canvas></div>
+    <div id="s4-c1" class="card s4-c"><canvas data-mini="space" width="250" height="340"></canvas></div>
+    <div id="s4-c3" class="card s4-c"><canvas data-mini="filmWarm" width="250" height="340"></canvas></div>
+    <div id="s4-c4" class="card s4-c"><canvas data-mini="cartoon" width="250" height="340"></canvas></div>
+    <div id="s4-c2" class="card s4-c"><canvas data-mini="bedtime" width="250" height="340"></canvas></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      R.wordsIn(tl, ["#s4-a", "#s4-b", "#s4-c"], 0.06, 0.22);
+      // slot-machine word rolling through styles, landing on "semua boleh"
+      tl.fromTo("#s4-slot", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.55);
+      tl.fromTo("#s4-roll", { y: 0 }, { y: -750, duration: 1.15, ease: "power2.inOut" }, 0.6);
+      // fan springs out from a stack
+      const pos = [[-300, 40, -16], [-150, -10, -8], [0, -30, 0], [150, -10, 8], [300, 40, 16]];
+      ["#s4-c0", "#s4-c1", "#s4-c2", "#s4-c3", "#s4-c4"].forEach((s, i) => {
+        const [x, y, r] = pos[i];
+        tl.fromTo(s, { opacity: 0, x: 0, y: 180, scale: 0.4, rotation: 0 }, { opacity: 1, x, y, scale: i === 2 ? 1.08 : 0.92, rotation: r, duration: 0.6, ease: "back.out(1.6)" }, 0.05 + i * 0.06);
+      });
+      R.minis(tl, document.getElementById("s4-c0").parentNode, 2.4);
+      // exit: centre card (bedtime) grows into the next scene, others scatter
+      ["#s4-c0", "#s4-c1", "#s4-c3", "#s4-c4"].forEach((s, i) => tl.to(s, { opacity: 0, x: (i < 2 ? -1 : 1) * 700, rotation: (i < 2 ? -1 : 1) * 30, duration: 0.3, ease: "power3.in" }, 2.05));
+      tl.to("#s4-c2", { scale: 2.0, y: -60, opacity: 0.0, duration: 0.3, ease: "power3.in" }, 2.08);
+      tl.to(["#s4-h", "#s4-slot"], { opacity: 0, y: -40, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 2.05);
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

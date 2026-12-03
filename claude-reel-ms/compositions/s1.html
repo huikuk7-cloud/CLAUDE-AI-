@@ -1,0 +1,61 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s1-skill { position: absolute; left: 200px; top: 712px; width: 680px; height: 170px; }
+    #s1-file { position: absolute; left: 0; top: 18px; width: 118px; height: 140px; background: #fff; border-radius: 16px; box-shadow: 0 16px 30px rgba(120,60,20,0.16); transform: rotate(-6deg); }
+    #s1-file i { position: absolute; left: 22px; height: 8px; border-radius: 4px; background: #e8ddd2; }
+    #s1-file b { position: absolute; left: 0; width: 118px; bottom: 16px; text-align: center; font: 700 22px "JetBrains Mono"; color: #8a7f76; }
+    #s1-link { position: absolute; left: 130px; top: 86px; width: 140px; height: 6px; background: var(--color-accent); border-radius: 3px; }
+    #s1-icon { position: absolute; left: 280px; top: 10px; width: 150px; height: 150px; border-radius: 40px; background: #fff; box-shadow: 0 18px 34px rgba(120,60,20,0.18); }
+    #s1-icon span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 76px "JetBrains Mono"; color: var(--color-accent); }
+    #s1-count { left: 455px; top: 62px; }
+    .s1-c { width: 176px; height: 230px; top: 880px; border-radius: 24px; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-all" class="abs" style="inset:0">
+      <div id="s1-kick" class="kicker" style="top:322px">● KORANG TAHU TAK</div>
+      <div class="h1" style="top:378px"><span id="s1-a1" class="w">satu</span> <span id="s1-a2" class="w">skill</span> <span id="s1-a3" class="w">Claude</span></div>
+      <div class="h1" style="top:474px"><span id="s1-b1" class="w">boleh</span> <span id="s1-b2" class="w">buat</span> <span id="s1-b3" class="w serif" style="opacity:0.25">animasi</span></div>
+      <div class="h1" style="top:570px"><span id="s1-c1" class="w serif" style="font-size:104px;opacity:0.22">tanpa had</span></div>
+      <div id="s1-ul" class="abs" style="left:340px;top:684px;width:400px;height:10px;border-radius:5px;background:var(--color-accent)"></div>
+      <div id="s1-skill">
+        <div id="s1-file"><i style="top:22px;width:70px"></i><i style="top:40px;width:56px"></i><i style="top:58px;width:64px"></i><b data-layout-ignore>.skill</b></div>
+        <div id="s1-link"></div>
+        <div id="s1-icon"><span>{ }</span></div>
+        <div id="s1-count" class="chip dark">reel: <span id="s1-n">0</span></div>
+      </div>
+      <div id="s1-c0" class="card s1-c" style="left:166px"><canvas data-mini="koi" width="176" height="230"></canvas></div>
+      <div id="s1-c1x" class="card s1-c" style="left:346px"><canvas data-mini="bedtime" width="176" height="230"></canvas></div>
+      <div id="s1-c2" class="card s1-c" style="left:526px"><canvas data-mini="cartoon" width="176" height="230"></canvas></div>
+      <div id="s1-c3" class="card s1-c" style="left:706px"><canvas data-mini="filmWarm" width="176" height="230"></canvas></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s1-kick", { opacity: 0.75, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 0.0);
+      // headline is already on frame 0 in pale ink (the thumbnail); each word inks in as it is spoken
+      [["#s1-a1", 0.78], ["#s1-a2", 1.1], ["#s1-a3", 1.38], ["#s1-b1", 1.86], ["#s1-b2", 2.04]].forEach(([s, t]) => {
+        tl.fromTo(s, { color: "#e3d3c5" }, { color: "#1f1a17", duration: 0.12, ease: "none" }, t);
+        tl.to(s, { keyframes: [{ scale: 1.14, y: -10, duration: 0.1, ease: "power2.out" }, { scale: 1, y: 0, duration: 0.22, ease: "back.out(3)" }] }, t);
+      });
+      tl.fromTo("#s1-b3", { opacity: 0.25, rotationX: -90, y: 30, transformPerspective: 600 }, { opacity: 1, rotationX: 0, y: 0, duration: 0.5, ease: "back.out(1.6)", immediateRender: false }, 2.58);
+      tl.fromTo("#s1-c1", { opacity: 0.22, scale: 1.5, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out", immediateRender: false }, 2.96);
+      R.drawX(tl, "#s1-ul", 3.3, 0.4);
+      // skill graphic: present on frame 0, link + counter come alive
+      tl.fromTo("#s1-file", { rotation: -14 }, { rotation: -6, duration: 0.6, ease: "back.out(2)" }, 0.0);
+            tl.fromTo("#s1-icon", { scale: 0.85 }, { scale: 1, duration: 0.5, ease: "back.out(3)" }, 0.0);
+      
+      R.countUp(tl, document.getElementById("s1-n"), 0, 99, 0.6, 3.0);
+      // fan of example reels springs out on "video"
+      ["#s1-c0", "#s1-c1x", "#s1-c2", "#s1-c3"].forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0, x: 452 - (166 + i * 180), y: -160, scale: 0.3, rotation: 0 },
+          { opacity: 1, x: 0, y: [10, -14, -14, 10][i], scale: 1, rotation: [-9, -3, 3, 9][i], duration: 0.6, ease: "back.out(1.5)" }, 2.26 + i * 0.07);
+      });
+      R.minis(tl, document.getElementById("s1-all"), 4.0);
+      // exit: lift + blur as the terminal arrives
+      tl.to("#s1-all", { opacity: 0, y: -60, scale: 0.96, filter: "blur(12px)", duration: 0.26, ease: "power3.in" }, 3.72);
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

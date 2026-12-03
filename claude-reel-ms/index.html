@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#f7efe5"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#1f1a17"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#f2662b"}
+  ]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Claude reel BM</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/reel.js"></script>
+    <style>
+      @font-face { font-family: "Outfit"; src: url("assets/fonts/Outfit-Variable.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "Fraunces"; src: url("assets/fonts/Fraunces-BoldItalic.woff2") format("woff2"); font-weight: 700; font-style: italic; }
+      @font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat-Bold.woff2") format("woff2"); font-weight: 700; }
+      :root { --color-ground: #f7efe5; --color-ink: #1f1a17; --color-accent: #f2662b; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--color-ground); }
+      #main { position: relative; width: 1080px; height: 1920px; font-family: "Outfit", sans-serif; color: var(--color-ink); }
+      #paper { position: absolute; inset: 0; z-index: 0;
+        background:
+          radial-gradient(ellipse 70% 40% at 20% 85%, rgba(255,170,130,0.45), rgba(255,170,130,0) 70%),
+          radial-gradient(ellipse 60% 35% at 85% 15%, rgba(255,190,150,0.40), rgba(255,190,150,0) 70%),
+          radial-gradient(rgba(31,26,23,0.10) 1.6px, transparent 1.8px) 0 0 / 34px 34px,
+          var(--color-ground); }
+      .scene { position: absolute; inset: 0; z-index: 2; }
+      #captions { z-index: 5; }
+      /* shared building blocks for every scene */
+      .abs { position: absolute; }
+      .card { position: absolute; background: #fff; border-radius: 34px; box-shadow: 0 30px 60px rgba(120,60,20,0.18), 0 6px 14px rgba(120,60,20,0.10); overflow: hidden; }
+      .card canvas { display: block; width: 100%; height: 100%; }
+      .kicker { position: absolute; left: 0; width: 1080px; text-align: center; font: 700 30px "Outfit"; letter-spacing: 0.32em; color: #d94f17; }
+      .h1 { position: absolute; left: 0; width: 1080px; text-align: center; font: 900 84px/1.04 "Outfit"; letter-spacing: -0.035em; color: var(--color-ink); }
+      .w { display: inline-block; }
+      .serif { font-family: "Fraunces"; font-style: italic; font-weight: 700; letter-spacing: -0.02em; color: var(--color-accent); }
+      .hand { font-family: "Caveat"; font-weight: 700; color: var(--color-accent); }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      .chip { position: absolute; display: inline-block; padding: 10px 22px; border-radius: 999px; font: 700 30px "JetBrains Mono", monospace; white-space: nowrap; }
+      .chip.dark { background: #1d1b22; color: #fff; }
+      .chip.light { background: #fff; color: var(--color-ink); box-shadow: 0 10px 24px rgba(120,60,20,0.15); }
+      .chip.orange { background: var(--color-accent); color: #fff; }
+      .pill { position: absolute; background: #fff; border-radius: 30px; box-shadow: 0 20px 40px rgba(120,60,20,0.16); }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="44.8" data-width="1080" data-height="1920" data-fps="30">
+      <div id="paper" class="clip" data-start="0" data-duration="44.8" data-track-index="0" data-layout-ignore></div>
+
+      <div id="s1" class="scene" data-composition-id="s1" data-composition-src="compositions/s1.html" data-start="0" data-duration="4.0" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s2" class="scene" data-composition-id="s2" data-composition-src="compositions/s2.html" data-start="4.0" data-duration="6.3" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s3" class="scene" data-composition-id="s3" data-composition-src="compositions/s3.html" data-start="10.3" data-duration="4.2" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s4" class="scene" data-composition-id="s4" data-composition-src="compositions/s4.html" data-start="14.5" data-duration="2.4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s5" class="scene" data-composition-id="s5" data-composition-src="compositions/s5.html" data-start="16.9" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s6" class="scene" data-composition-id="s6" data-composition-src="compositions/s6.html" data-start="20.3" data-duration="2.3" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s7" class="scene" data-composition-id="s7" data-composition-src="compositions/s7.html" data-start="22.6" data-duration="2.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s8" class="scene" data-composition-id="s8" data-composition-src="compositions/s8.html" data-start="25.4" data-duration="1.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s9" class="scene" data-composition-id="s9" data-composition-src="compositions/s9.html" data-start="27.2" data-duration="7.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s10" class="scene" data-composition-id="s10" data-composition-src="compositions/s10.html" data-start="35.0" data-duration="2.0" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s11" class="scene" data-composition-id="s11" data-composition-src="compositions/s11.html" data-start="37.0" data-duration="7.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <div id="captions" class="scene" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="44.8" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+
+      <audio id="vo" class="clip" src="assets/audio/vo_cut.wav" data-start="0" data-duration="43.45" data-track-index="3" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set({}, {}, 44.8);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s10-card { position: absolute; left: 170px; top: 380px; width: 740px; height: 620px; background: #fff; border-radius: 40px; box-shadow: 0 34px 70px rgba(120,60,20,0.2); }
+    #s10-top { position: absolute; left: 50px; top: 50px; font: 900 64px "Outfit"; letter-spacing: -0.03em; color: var(--color-ink); }
+    #s10-tag { position: absolute; left: 420px; top: 64px; font-size: 30px; }
+    .s10-row { position: absolute; left: 50px; width: 640px; height: 120px; border-top: 2px solid #f0e7dd; display: flex; align-items: center; justify-content: space-between; }
+    .s10-row b { font: 600 36px "Outfit"; color: #8a7f76; }
+    .s10-row span { font: 900 60px "Outfit"; color: var(--color-ink); }
+  </style>
+  <div id="root" data-composition-id="s10" data-width="1080" data-height="1920">
+    <div id="s10-card">
+      <div id="s10-top">Claude</div>
+      <div id="s10-tag" class="chip orange">langganan</div>
+      <div id="s10-r0" class="s10-row" style="top:190px"><b>reel</b><span>∞</span></div>
+      <div id="s10-r1" class="s10-row" style="top:310px"><b>kredit video</b><span style="color:#18b5a4">0</span></div>
+      <div id="s10-r2" class="s10-row" style="top:430px"><b>render di</b><span class="serif" style="font-size:52px">komputer kau</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s10-card", { opacity: 0, scale: 0.85, y: 80, filter: "blur(12px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0.0);
+      R.popIn(tl, "#s10-tag", 0.62, { from: 0.3, ease: "back.out(2.6)" });
+      ["#s10-r0", "#s10-r1", "#s10-r2"].forEach((s, i) => R.slideIn(tl, s, 0.7 + i * 0.16, { x: -60, dur: 0.45 }));
+      tl.fromTo("#s10-r0 span", { scale: 0.3, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2)" }, 0.75);
+      // exit: card morphs down into the CTA card
+      tl.to("#s10-card", { scale: 0.7, y: 40, opacity: 0, filter: "blur(10px)", duration: 0.22, ease: "power3.in" }, 1.78);
+      window.__timelines["s10"] = tl;
+    })();
+  </script>
+</template>

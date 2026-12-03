@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s7-a { left: 150px; top: 300px; width: 740px; height: 390px; }
+    #s7-b { left: 150px; top: 712px; width: 740px; height: 390px; }
+    .s7-lbl { position: absolute; left: 24px; top: 22px; font-size: 30px; }
+    #s7-bars { position: absolute; left: 0; right: 0; height: 40px; background: #111; }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div id="s7-a" class="card"><canvas data-mini="filmWarm" width="740" height="390"></canvas><div class="chip dark s7-lbl">babak 1</div></div>
+    <div id="s7-b" class="card"><canvas data-mini="filmRain" width="740" height="390"></canvas><div class="chip dark s7-lbl">babak 2</div></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s7-a", { opacity: 0, scale: 1.25, y: 140, filter: "blur(12px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0.0);
+      // second scene of the "story" drops in on "jalan cerita"
+      tl.fromTo("#s7-b", { opacity: 0, y: 260, rotation: -4, scale: 0.9 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)" }, 1.32);
+      R.minis(tl, document.getElementById("s7-a").parentNode, 2.8);
+      // exit: both cards collapse into the centre (the skill icon appears there next)
+      tl.to("#s7-a", { y: 300, scale: 0.15, opacity: 0, duration: 0.28, ease: "power3.in" }, 2.52);
+      tl.to("#s7-b", { y: -150, scale: 0.15, opacity: 0, duration: 0.28, ease: "power3.in" }, 2.52);
+      window.__timelines["s7"] = tl;
+    })();
+  </script>
+</template>

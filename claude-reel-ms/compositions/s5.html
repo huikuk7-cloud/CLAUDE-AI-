@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s5-a { left: 150px; top: 330px; width: 740px; height: 640px; }
+    #s5-b { left: 150px; top: 330px; width: 740px; height: 640px; }
+    .s5-lbl { left: 28px; top: 28px; font-size: 30px; }
+    #s5-hand { left: 560px; top: 270px; font-size: 56px; transform: rotate(-5deg); }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-a" class="card"><canvas data-mini="bedtime" width="740" height="640"></canvas><div class="chip dark s5-lbl" style="position:absolute">cerita sebelum tidur</div></div>
+    <div id="s5-b" class="card"><canvas data-mini="cartoon" width="740" height="640"></canvas><div class="chip dark s5-lbl" style="position:absolute">animasi kartun</div></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s5-a", { opacity: 0, scale: 0.75, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0.0);
+      // stack swap on "animasi kartun": bedtime rises and shrinks behind, cartoon comes up from below
+      tl.to("#s5-a", { y: -230, scale: 0.62, opacity: 0.45, filter: "blur(3px)", duration: 0.5, ease: "power3.inOut" }, 1.9);
+      tl.fromTo("#s5-b", { opacity: 0, y: 700, rotation: 6 }, { opacity: 1, y: 0, rotation: 0, duration: 0.6, ease: "expo.out" }, 1.95);
+      R.minis(tl, document.getElementById("s5-a").parentNode, 3.4);
+      // exit: everything slides up (the koi card follows from below)
+      tl.to(["#s5-a", "#s5-b"], { y: "-=900", opacity: 0, duration: 0.3, ease: "power3.in" }, 3.1);
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,20 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s6-card { left: 150px; top: 300px; width: 740px; height: 790px; }
+    #s6-tag { left: 28px; top: 28px; font-size: 30px; position: absolute; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-card" class="card"><canvas data-mini="koi" data-off="3" width="740" height="790"></canvas><div id="s6-tag" class="chip light">kolam koi · 100% kod</div></div>
+  </div>
+  <script>
+    (function () {
+      const R = window.REEL, tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s6-card", { opacity: 0, y: 900 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.0);
+      R.popIn(tl, "#s6-tag", 0.5, { from: 0.4 });
+      R.minis(tl, document.getElementById("s6-card"), 2.3, 1.2);
+      tl.to("#s6-card", { scale: 0.5, y: -200, opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power3.in" }, 2.05);
+      window.__timelines["s6"] = tl;
+    })();
+  </script>
+</template>
