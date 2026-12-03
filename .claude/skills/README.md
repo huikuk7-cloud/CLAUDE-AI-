@@ -30,5 +30,6 @@ Skill ini bukan style animasi. Ia mengajar Claude guna alat video:
 
 - **HyperFrames** (`npx skills add heygen-com/hyperframes`): `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`, `remotion-to-hyperframes`, `figma`, `slideshow`
 - **Remotion** (`npx skills add remotion-dev/skills`): `remotion-best-practices` dan skill `remotion-*` yang lain. Projek permulaan ada di `remotion-studio/`.
+- **Video toolkit** (`video-toolkit/`, buatan sendiri): voiceover percuma (Edge TTS, suara Melayu), caption ikut perkataan (Whisper), buang latar belakang (rembg), tajamkan imej 4x (Real-ESRGAN), HDRI dan tekstur CC0 (Poly Haven), model 3D (Sketchfab), kesan bunyi (Freesound).
 
-Fail sebenar disimpan dalam `.agents/skills/`, dan `.claude/skills/` hanya symlink ke sana. Kemas kini guna `npx skills update`.
+Fail sebenar disimpan dalam `.agents/skills/`, dan `.claude/skills/` hanya symlink ke sana. Kemas kini guna `npx skills update`. (Video toolkit disimpan terus dalam `.claude/skills/video-toolkit/`.)
