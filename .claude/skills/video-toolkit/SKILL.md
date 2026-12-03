@@ -17,7 +17,7 @@ Scripts live in `.claude/skills/video-toolkit/scripts/`. Run them with `python3 
 | HDRI / texture / CC0 model | `polyhaven.py search hdris sunset` then `polyhaven.py get <id> --res 2k` | No key. CC0, safe for ads. Use HDRIs for Blender lighting. |
 | Ready-made 3D model | `sketchfab.py search "keyword" --commercial` then `sketchfab.py get <uid>` | Token injected by proxy. Check licence: ads → CC Attribution/CC0, credit the author; avoid NonCommercial. Import GLB in Blender (`bpy.ops.import_scene.gltf`). |
 | Sound effects | Freesound API `https://freesound.org/apiv2/search/text/?query=whoosh&fields=id,name,license,previews` | Token injected by proxy (if the user saved one). Prefer CC0/CC-BY; credit CC-BY. Use `previews.preview-hq-mp3`. |
-| Stock video / photos (free, commercial OK) | `stock.py pexels-video "ocean" --get 2` / `pixabay-video`, `pexels-photo`, `pixabay-photo` | Default portrait (9:16). Pexels key: `PEXELS_API_KEY` or proxy-injected for api.pexels.com. Pixabay key: `PIXABAY_API_KEY` env var. If neither is set, say the user hasn't added it yet. |
+| Stock video / photos (free, commercial OK) | `stock.py pexels-video "ocean" --get 2` / `pixabay-video`, `pexels-photo`, `pixabay-photo` | Default portrait (9:16). Pexels key: `PEXELS_API_KEY` or proxy-injected for api.pexels.com. Pixabay key: `PIXABAY_API_KEY` env var. If neither is set, say the user hasn't added it yet. As of 2026-12-03 Pexels has paused new API keys, so prefer Pixabay. |
 | Lottie animations | built into HyperFrames | see the `hyperframes` skill, `references/runtimes.md`. |
 
 ## Which main tool
