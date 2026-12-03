@@ -1,0 +1,110 @@
+<template>
+  <style>
+    #host-root { position: absolute; inset: 0; --skin: #e6ad86; }
+    #h-wrap { position: absolute; left: 0; top: 0; width: 250px; height: 388px; transform-origin: 50% 100%; }
+    #h-head { position: absolute; left: 0; top: 0; width: 250px; height: 388px; transform-origin: 50% 90%; filter: drop-shadow(0 18px 24px rgba(0,0,0,0.45)); }
+    #h-head img { width: 250px; height: 388px; display: block; }
+    .prop { position: absolute; }
+    .prop svg { overflow: visible; display: block; filter: drop-shadow(0 12px 16px rgba(0,0,0,0.35)); }
+    use.ol { fill: #fff; stroke: #fff; stroke-width: 16; stroke-linejoin: round; }
+    use.fl { fill: var(--skin); stroke: #8a5236; stroke-width: 3; stroke-linejoin: round; }
+    .ln { fill: none; stroke: #9a5c3e; stroke-width: 3; stroke-linecap: round; }
+    #h-mic { left: -34px; top: 236px; }
+    #h-thumb { left: -150px; top: 190px; }
+    #h-point { left: 210px; top: 150px; }
+    #h-clip { left: 240px; top: 30px; width: 300px; height: 400px; }
+    .board { position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(#b98252, #9c6a3f); border: 8px solid #fff; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .sheet { position: absolute; left: 26px; top: 46px; right: 26px; bottom: 26px; background: #fff; border-radius: 6px; padding: 26px 22px; color: #1f1a17; }
+    .sheet h4 { font: 900 40px/1 "Outfit"; letter-spacing: -0.02em; margin-bottom: 18px; border-bottom: 4px solid #1f1a17; padding-bottom: 8px; }
+    .sheet p { font: 700 34px/1.35 "Caveat"; display: flex; align-items: center; gap: 10px; }
+    .sheet p b { width: 26px; height: 26px; border: 3px solid #1f1a17; border-radius: 5px; display: inline-block; position: relative; flex: none; }
+    .sheet p b::after { content: ""; position: absolute; left: 5px; top: -4px; width: 9px; height: 18px; border: solid #2f9e5b; border-width: 0 5px 5px 0; transform: rotate(40deg) scale(var(--k, 0)); }
+    .clipper { position: absolute; left: 50%; top: -22px; width: 120px; height: 56px; margin-left: -60px; border-radius: 14px; background: linear-gradient(#e9edf2, #9aa3ae); border: 5px solid #fff; }
+    #h-clip .fist { position: absolute; left: -40px; top: 300px; }
+    #h-phone { position: absolute; left: 120px; top: 640px; width: 400px; height: 820px; }
+    .phone { position: absolute; left: 30px; top: 0; width: 340px; height: 690px; border-radius: 54px; background: #101218; border: 10px solid #fff; box-shadow: 0 30px 60px rgba(0,0,0,0.5); overflow: hidden; }
+    .phone .scr { position: absolute; inset: 12px; border-radius: 40px; overflow: hidden; background: linear-gradient(170deg, #2a3a7a, #10162e 60%, #3a1a2e); }
+    .phone .scr img { position: absolute; left: 70px; top: 250px; width: 170px; }
+    #h-hook { position: absolute; left: 0; right: 0; top: 70px; text-align: center; }
+    #h-hook span { display: inline-block; background: #ffd23f; color: #1f1a17; font: 900 34px/1 "Outfit"; padding: 10px 16px; border-radius: 10px; transform-origin: 50% 50%; }
+    .phone .bar2 { position: absolute; left: 30px; right: 30px; bottom: 40px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.25); }
+    .phone .bar2 i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: #fff; display: block; }
+    #h-clip, #h-thumb, #h-point, #h-phone { opacity: 0; }
+  </style>
+  <div id="host-root" data-composition-id="host" data-width="1080" data-height="1920" data-layout-allow-overlap data-layout-allow-occlusion>
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <radialGradient id="micg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#6d8bff"/><stop offset="0.55" stop-color="#2546e0"/><stop offset="1" stop-color="#142a9a"/></radialGradient>
+        <pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.6" fill="rgba(10,20,80,0.45)"/></pattern>
+        <g id="fistMic"><circle cx="66" cy="52" r="44"/><rect x="56" y="70" width="20" height="60" rx="6"/><rect x="28" y="104" width="78" height="64" rx="24"/><rect x="44" y="156" width="50" height="56" rx="10"/></g>
+        <g id="fistOnly"><rect x="0" y="0" width="84" height="70" rx="26"/><rect x="18" y="56" width="50" height="56" rx="10"/></g>
+        <g id="thumbUp"><rect x="30" y="80" width="92" height="82" rx="26"/><rect x="38" y="6" width="38" height="100" rx="19"/><rect x="50" y="150" width="58" height="56" rx="10"/></g>
+        <g id="pointUp"><rect x="24" y="92" width="88" height="76" rx="26"/><rect x="70" y="0" width="32" height="112" rx="16"/><rect x="42" y="156" width="58" height="56" rx="10"/></g>
+        <g id="palm"><rect x="60" y="560" width="290" height="230" rx="80"/><rect x="120" y="740" width="170" height="100" rx="20"/></g>
+        <g id="fingers"><rect x="330" y="300" width="80" height="50" rx="25"/><rect x="335" y="360" width="80" height="50" rx="25"/><rect x="335" y="420" width="78" height="50" rx="25"/><rect x="330" y="480" width="70" height="48" rx="24"/><rect x="0" y="500" width="70" height="150" rx="35" transform="rotate(-18 35 575)"/></g>
+      </defs>
+    </svg>
+
+    <div id="h-phone">
+      <div class="prop" style="left:0;top:0"><svg width="420" height="860"><use class="ol" href="#palm"/><use class="fl" href="#palm"/></svg></div>
+      <div class="phone"><div class="scr"><div id="h-hook"><span id="h-hook-t">5 LANGKAH EDIT</span></div><img src="assets/img/head.png" alt=""><div class="bar2"><i id="h-prog"></i></div></div></div>
+      <div class="prop" style="left:0;top:0"><svg width="420" height="860"><use class="ol" href="#fingers"/><use class="fl" href="#fingers"/></svg></div>
+    </div>
+
+    <div id="h-wrap">
+      <div id="h-clip" class="prop">
+        <div class="board"><div class="clipper"></div><div class="sheet"><h4>GAYA-KU</h4>
+          <p id="h-c1"><b></b>font</p><p id="h-c2"><b></b>warna</p><p id="h-c3"><b></b>caption</p><p id="h-c4"><b></b>cut &amp; zoom</p><p id="h-c5"><b></b>muzik</p></div></div>
+        <div class="fist prop"><svg width="90" height="120" viewBox="-4 -4 92 120"><use class="ol" href="#fistOnly"/><use class="fl" href="#fistOnly"/><path class="ln" d="M8 22 h30 M8 38 h30 M10 54 h26"/></svg></div>
+      </div>
+      <div id="h-head"><img src="assets/img/head.png" alt="Tokito"></div>
+      <div id="h-mic" class="prop"><svg width="134" height="216" viewBox="0 0 134 216">
+        <use class="ol" href="#fistMic"/><use class="fl" href="#fistMic"/>
+        <rect x="56" y="70" width="20" height="44" rx="6" fill="#1b1b1f"/>
+        <circle cx="66" cy="52" r="44" fill="url(#micg)" stroke="#0d1a66" stroke-width="3"/><circle cx="66" cy="52" r="44" fill="url(#mesh)"/>
+        <path class="ln" d="M30 122 h26 M30 138 h26 M32 154 h22"/><ellipse cx="88" cy="118" rx="18" ry="13" fill="#e6ad86" stroke="#8a5236" stroke-width="3"/>
+      </svg></div>
+      <div id="h-thumb" class="prop"><svg width="152" height="214" viewBox="0 0 152 214"><use class="ol" href="#thumbUp"/><use class="fl" href="#thumbUp"/><path class="ln" d="M82 104 h36 M82 124 h36 M84 144 h30"/></svg></div>
+      <div id="h-point" class="prop"><svg width="136" height="216" viewBox="0 0 136 216"><use class="ol" href="#pointUp"/><use class="fl" href="#pointUp"/><path class="ln" d="M30 120 h34 M30 138 h34"/><ellipse cx="58" cy="112" rx="28" ry="14" fill="#e6ad86" stroke="#8a5236" stroke-width="3"/></svg></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const W = "#h-wrap";
+      // position keyframes [time, x, y, scale]
+      const K = [[0, 720, 1150, 1], [2.7, 110, 1150, 1], [8.1, 720, 1150, 1], [27.0, 110, 1150, 1], [31.15, 720, 1150, 1],
+                 [37.6, 110, 820, 1.35], [39.75, 90, 1180, 0.95], [46.5, 720, 1150, 1], [56.9, 690, 1170, 1], [60.85, 720, 1150, 1], [64.5, 100, 1160, 1]];
+      tl.set(W, { x: K[0][1], y: K[0][2], scale: K[0][3] }, 0);
+      K.slice(1).forEach(([t, x, y, s]) => {
+        tl.to(W, { x, y, scale: s, duration: 0.5, ease: "back.out(1.4)", immediateRender: false }, t);
+        tl.to("#h-head", { scaleY: 0.9, scaleX: 1.06, duration: 0.1, ease: "power2.out", immediateRender: false }, t);
+        tl.to("#h-head", { scaleY: 1, scaleX: 1, duration: 0.35, ease: "elastic.out(1, 0.5)", immediateRender: false }, t + 0.1);
+      });
+      // first frame: presenter already on screen, then a small hello bounce
+      tl.fromTo("#h-head", { rotation: -6 }, { rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.45)" }, 0.05);
+      // props
+      const show = (sel, t, o = {}) => tl.fromTo(sel, { opacity: 0, scale: 0.4, rotation: o.r ?? -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.2)", immediateRender: false }, t);
+      const hide = (sel, t) => tl.to(sel, { opacity: 0, scale: 0.4, duration: 0.18, ease: "power2.in", immediateRender: false }, t);
+      hide("#h-mic", 37.55); show("#h-clip", 37.75, { r: 12 }); hide("#h-clip", 39.65); show("#h-mic", 39.85);
+      [38.75, 38.95, 39.15, 39.3, 39.45].forEach((t, i) => tl.fromTo(`#h-c${i + 1} b`, { "--k": 0 }, { "--k": 1, duration: 0.18, ease: "back.out(3)" }, t));
+      hide("#h-mic", 60.8); show("#h-thumb", 60.95, { r: -30 });
+      tl.to("#h-thumb", { rotation: -12, duration: 0.15, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, 61.9);
+      hide("#h-thumb", 64.45); show("#h-point", 64.6, { r: 25 });
+      tl.to("#h-point", { y: -14, duration: 0.3, yoyo: true, repeat: 7, ease: "sine.inOut", immediateRender: false }, 65.6);
+      // phone in hand (feedback step)
+      tl.fromTo("#h-phone", { opacity: 0, x: -360, y: 260, rotation: -18 }, { opacity: 1, x: 0, y: 0, rotation: -4, duration: 0.6, ease: "expo.out" }, 57.0);
+      tl.to("#h-prog", { width: "85%", duration: 3.6, ease: "none" }, 57.1);
+      tl.to("#h-hook-t", { scale: 1.9, duration: 0.45, ease: "back.out(2.5)" }, 60.25);
+      tl.to("#h-phone", { opacity: 0, x: -300, y: 300, rotation: -20, duration: 0.3, ease: "power3.in", immediateRender: false }, 60.65);
+      // talking: head reacts to the voice loudness
+      const E = window.VO_ENV || [];
+      UI.clock(tl, 69.2, (t) => {
+        const f = Math.floor(t * 30);
+        const e = ((E[f - 1] || 0) + (E[f] || 0) * 2 + (E[f + 1] || 0)) / 4;
+        gsap.set("#h-head img", { y: -9 * e, rotation: Math.sin(t * 6.3) * 2.2 * e, scale: 1 + 0.03 * e, transformOrigin: "50% 90%" });
+      });
+      window.__timelines["host"] = tl;
+    })();
+  </script>
+</template>

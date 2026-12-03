@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #s11-root { position: absolute; inset: 0; }
+    #s11-dev { left: 110px; top: 540px; width: 860px; height: 540px; border-radius: 40px; background: #000; border: 8px solid #fff; box-shadow: 0 40px 80px rgba(0,0,0,0.55); overflow: hidden; }
+    #s11-view { position: absolute; left: 12px; top: 13px; width: 820px; height: 498px; overflow: hidden; border-radius: 28px; }
+    #s11-img { position: absolute; left: 0; top: 0; width: 820px; height: 497px; transform-origin: 0 0; }
+    #s11-img img { width: 820px; height: 497px; display: block; }
+    #s11-sel { left: 26px; top: 424px; width: 650px; height: 46px; }
+    #s11-tap { left: 330px; top: 425px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.85); }
+    #s11-chipw { left: 420px; top: 1150px; }
+    #s11-arrow { left: 650px; top: 1290px; }
+    #s11-or { left: 380px; top: 1215px; font: 700 58px/1 "Caveat"; color: #ffb38f; white-space: nowrap; }
+    #s11-sel, #s11-tap, #s11-chipw, #s11-or, #s11-arrow { opacity: 0; }
+  </style>
+  <div id="s11-root" data-composition-id="s11" data-width="1080" data-height="1920">
+    <div id="s11-dev" class="abs">
+      <div id="s11-view"><div id="s11-img"><img src="assets/img/bio.png" alt="Bio TikTok T0kito dengan link"><div id="s11-sel" class="selbox"><i></i><i></i><i></i><i></i></div><div id="s11-tap" class="abs"></div></div></div>
+    </div>
+    <div id="s11-chipw" class="chip blue">klik link di bio</div>
+    <div id="s11-or" class="abs">atau caption bawah ni</div>
+    <svg id="s11-arrow" class="abs" width="160" height="280" viewBox="0 0 240 420">
+      <path id="s11-ap" d="M60 20 C 200 80, 210 220, 130 360" fill="none" stroke="#ffb38f" stroke-width="12" stroke-linecap="butt" pathLength="100" stroke-dasharray="100" stroke-dashoffset="101"/>
+      <path id="s11-ah" d="M88 330 L130 372 L172 322" fill="none" stroke="#ffb38f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // the bio slides up as the phone screen
+      tl.fromTo("#s11-dev", { opacity: 0, y: 420, rotationX: 30, scale: 0.85 }, { opacity: 1, y: 0, rotationX: 0, scale: 1, duration: 0.55, ease: "expo.out" }, 0.0);
+      // camera pushes in on the link line
+      tl.to("#s11-dev", { scale: 1.12, duration: 0.7, ease: "power3.inOut", immediateRender: false }, 0.45);
+      tl.to("#s11-img", { scale: 1.28, x: -40, y: -270, duration: 0.7, ease: "power3.inOut" }, 0.45);
+      tl.to("#s11-img img", { filter: "brightness(0.7)", duration: 0.3 }, 0.9);
+      tl.fromTo("#s11-sel", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.3, ease: "power3.out" }, 0.95);
+      tl.to("#s11-sel", { boxShadow: "0 0 0 9999px rgba(0,0,0,0.0), 0 0 30px 6px rgba(110,140,255,0.9)", duration: 0.3, immediateRender: false }, 1.1);
+      tl.fromTo("#s11-tap", { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 2.4, duration: 0.5, ease: "power2.out", repeat: 1 }, 1.18);
+      tl.fromTo("#s11-chipw", { opacity: 0, y: 40, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2.6)" }, 1.15);
+      // "atau link dekat caption bawah ni": pull back, arrow points down
+      tl.to("#s11-dev", { scale: 0.92, y: -50, duration: 0.45, ease: "power3.inOut", immediateRender: false }, 1.5);
+      tl.to("#s11-img", { scale: 1, x: 0, y: 0, duration: 0.45, ease: "power3.inOut", immediateRender: false }, 1.5);
+      tl.to("#s11-img img", { filter: "brightness(1)", duration: 0.3, immediateRender: false }, 1.5);
+      tl.to("#s11-chipw", { y: -70, duration: 0.45, ease: "power3.inOut", immediateRender: false }, 1.5);
+      tl.fromTo("#s11-or", { opacity: 0, scale: 0.5, rotation: -8 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.4, ease: "back.out(2.4)" }, 1.9);
+      tl.set("#s11-arrow", { opacity: 1 }, 2.24);
+      tl.to("#s11-ap", { strokeDashoffset: 0, duration: 0.5, ease: "power2.out" }, 2.25);
+      tl.to("#s11-ah", { opacity: 1, duration: 0.1 }, 2.7);
+      tl.to("#s11-arrow", { y: 26, duration: 0.3, yoyo: true, repeat: 5, ease: "sine.inOut" }, 2.8);
+      window.__timelines["s11"] = tl;
+    })();
+  </script>
+</template>
