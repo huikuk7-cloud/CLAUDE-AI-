@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #s6-root { position: absolute; inset: 0; }
+    #s6-tiles { left: 0; width: 1080px; top: 900px; display: flex; justify-content: center; gap: 16px; }
+    .s6-t { position: relative; width: 142px; height: 150px; border-radius: 24px; border: 3px dashed #4a5274; text-align: center; }
+    .s6-t .m { position: absolute; left: 31px; top: 16px; width: 80px; height: 80px; border-radius: 20px; font: 800 34px/80px "JetBrains Mono", monospace; color: #fff; opacity: 0; }
+    .s6-t small { position: absolute; left: 0; right: 0; bottom: 12px; font: 700 22px "Outfit"; color: #9aa3c7; }
+    .s6-t .ok { position: absolute; right: -10px; top: -10px; width: 40px; height: 40px; border-radius: 50%; background: #2f9e5b; border: 3px solid #fff; opacity: 0; }
+    .s6-t .ok::after { content: ""; position: absolute; left: 11px; top: 4px; width: 9px; height: 18px; border: solid #fff; border-width: 0 4px 4px 0; transform: rotate(40deg); }
+    #s6-bar { left: 158px; top: 1080px; width: 764px; height: 14px; border-radius: 7px; background: #262b40; overflow: hidden; }
+    #s6-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, #2f9e5b, #6fe3a3); transform-origin: 0 50%; display: block; }
+    #s6-man { left: 160px; top: 540px; width: 760px; height: 320px; padding: 30px 34px; }
+    #s6-man p { font: 500 28px/1.6 "JetBrains Mono", monospace; color: #c8d0ef; position: relative; white-space: nowrap; }
+    #s6-man p::after { content: ""; position: absolute; left: -6px; right: 0; top: 50%; height: 4px; background: #ff4d55; transform: scaleX(var(--s, 0)); transform-origin: 0 50%; }
+    #s6-pr { left: 160px; top: 540px; width: 760px; height: 320px; padding: 30px 34px; }
+    #s6-pr h5 { font: 800 28px "JetBrains Mono", monospace; color: #355cff; letter-spacing: 0.04em; }
+    #s6-pr p { font: 500 26px/1.5 "JetBrains Mono", monospace; color: #3a3530; margin-top: 14px; }
+    .s6-ln { height: 14px; border-radius: 7px; background: #e6e1d9; margin-top: 16px; }
+    #s6-key { left: 700px; top: 500px; padding: 12px 22px; border-radius: 14px; background: #fff; color: #111; font: 800 30px "JetBrains Mono", monospace; box-shadow: 0 8px 0 #b9b4ad, 0 16px 30px rgba(0,0,0,0.4); }
+    #s6-done { left: 360px; top: 1112px; }
+    #s6-man, #s6-pr, #s6-key, #s6-done { opacity: 0; }
+  </style>
+  <div id="s6-root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-man" class="win"><p id="s6-m1">$ pasang ffmpeg</p><p id="s6-m2">$ pasang whisper</p><p id="s6-m3">$ pasang hyperframes</p><p id="s6-m4">$ pasang node</p></div>
+    <div id="s6-pr" class="paper"><h5>PROMPT 1 · PASANG TOOLS</h5><p>Pasang semua tools yang aku perlu untuk edit video dalam folder ni.</p><div class="s6-ln" style="width:92%"></div><div class="s6-ln" style="width:70%"></div></div>
+    <div id="s6-key" class="abs">Ctrl + V</div>
+    <div id="s6-tiles" class="abs" data-layout-ignore>
+      <div class="s6-t" id="s6-t1"><div class="m" style="background:#3c8d2f">ff</div><small>FFmpeg</small><i class="ok"></i></div>
+      <div class="s6-t" id="s6-t2"><div class="m" style="background:#111827">W</div><small>Whisper</small><i class="ok"></i></div>
+      <div class="s6-t" id="s6-t3"><div class="m" style="background:#355cff">HF</div><small>HyperFrames</small><i class="ok"></i></div>
+      <div class="s6-t" id="s6-t4"><div class="m" style="background:#5fa04e">JS</div><small>Node.js</small><i class="ok"></i></div>
+      <div class="s6-t" id="s6-t5"><div class="m" style="background:#3776ab">Py</div><small>Python</small><i class="ok"></i></div>
+    </div>
+    <div id="s6-bar" class="abs"><i></i></div>
+    <div id="s6-done" class="chip green">✓ semua dah dipasang</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // empty tool slots deal in
+      tl.fromTo(".s6-t", { opacity: 0, y: 80, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.07, ease: "back.out(2)" }, 0.85);
+      tl.fromTo("#s6-bar", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.1);
+      // "tak payah pasang satu-satu": manual list appears and gets struck out
+      UI.slideUp(tl, "#s6-man", 2.1, { y: 140 });
+      tl.fromTo("#s6-man p", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.18, stagger: 0.07 }, 2.2);
+      tl.fromTo("#s6-man p", { "--s": 0 }, { "--s": 1, duration: 0.14, stagger: 0.06, ease: "power2.out" }, 2.72);
+      tl.to("#s6-man", { x: -900, rotation: -14, opacity: 0, duration: 0.35, ease: "power3.in", immediateRender: false }, 3.12);
+      // paste the prompt
+      tl.fromTo("#s6-key", { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(3)" }, 3.42);
+      tl.to("#s6-key", { y: 8, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, 3.7);
+      tl.fromTo("#s6-pr", { opacity: 0, scale: 0.85, filter: "brightness(2.2) blur(8px)" }, { opacity: 1, scale: 1, filter: "brightness(1) blur(0px)", duration: 0.35, ease: "back.out(1.6)" }, 3.78);
+      tl.to("#s6-key", { opacity: 0, scale: 0.6, duration: 0.2, immediateRender: false }, 4.2);
+      // Claude installs everything: slots fill one by one
+      [4.8, 5.0, 5.2, 5.4, 5.6].forEach((t, i) => {
+        const id = "#s6-t" + (i + 1);
+        tl.to(id, { borderStyle: "solid", borderColor: "#46c27f", backgroundColor: "#1a2a26", duration: 0.15, immediateRender: false }, t);
+        tl.fromTo(id + " .m", { opacity: 0, scale: 0.3, rotation: -30 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2.5)" }, t);
+        tl.fromTo(id + " .ok", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(3)" }, t + 0.15);
+      });
+      tl.fromTo("#s6-bar i", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power1.inOut" }, 4.8);
+      UI.pop(tl, "#s6-done", 5.85, { y: 20 });
+      tl.to(["#s6-pr", "#s6-tiles", "#s6-bar", "#s6-done"], { opacity: 0, y: -70, filter: "blur(12px)", duration: 0.25, stagger: 0.03, ease: "power3.in", immediateRender: false }, 6.18);
+      window.__timelines["s6"] = tl;
+    })();
+  </script>
+</template>

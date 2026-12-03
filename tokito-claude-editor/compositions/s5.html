@@ -1,0 +1,64 @@
+<template>
+  <style>
+    #s5-root { position: absolute; inset: 0; }
+    #s5-win { left: 130px; top: 520px; width: 820px; height: 620px; }
+    .s5-side { position: absolute; left: 0; top: 54px; bottom: 0; width: 230px; border-right: 2px solid var(--line); padding: 24px 20px; }
+    #s5-new { padding: 14px 0; border-radius: 14px; background: #262b40; border: 2px solid #3a4160; font: 700 26px "Outfit"; text-align: center; color: #fff; }
+    .s5-side p { font: 500 24px/2.2 "Outfit"; color: #6f7899; margin-top: 10px; }
+    #s5-main { position: absolute; left: 260px; top: 54px; right: 0; bottom: 0; }
+    #s5-title { position: absolute; left: 10px; top: 36px; font: 700 52px "Fraunces"; font-style: italic; }
+    #s5-in { position: absolute; left: 10px; top: 130px; width: 520px; height: 120px; border-radius: 18px; background: #0e1120; border: 2px solid #3a4160; padding: 22px; font: 500 26px "Outfit"; color: #6f7899; }
+    .s5-ch { position: absolute; top: 280px; height: 60px; border-radius: 30px; padding: 0 22px; display: flex; align-items: center; gap: 10px; font: 700 28px "Outfit"; background: #262b40; border: 2px solid #3a4160; color: #fff; white-space: nowrap; }
+    .s5-ch i { width: 16px; height: 16px; border-radius: 50%; background: #7aa2ff; display: block; }
+    .s5-menu { position: absolute; top: 352px; border-radius: 16px; background: #20253a; border: 2px solid #3a4160; padding: 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+    .s5-menu p { font: 600 26px/56px "Outfit"; padding: 0 18px; border-radius: 10px; color: #cfd5ee; white-space: nowrap; }
+    .s5-menu p.hi { background: #355cff; color: #fff; }
+    #s5-title, #s5-in, #s5-env, #s5-fold, #s5-m1, #s5-m2 { opacity: 0; }
+  </style>
+  <div id="s5-root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-win" class="win">
+      <div class="bar"><span class="dot3"><i></i><i></i><i></i></span>Claude · Code</div>
+      <div class="s5-side"><div id="s5-new">+ Chat baru</div><p>edit reel kopi</p><p>caption raya</p><p>subtitle vlog</p></div>
+      <div id="s5-main">
+        <div id="s5-title">Chat baru</div>
+        <div id="s5-in">Terangkan tugasan…</div>
+        <div id="s5-env" class="s5-ch" style="left:10px"><i id="s5-envdot"></i><span id="s5-envt">Cloud</span> ▾</div>
+        <div id="s5-fold" class="s5-ch" style="left:200px"><span id="s5-foldt">Pilih folder</span> ▾</div>
+        <div id="s5-m1" class="s5-menu" style="left:10px;width:190px"><p>Cloud</p><p id="s5-loc">Local</p></div>
+        <div id="s5-m2" class="s5-menu" style="left:200px;width:320px"><p>Projects</p><p>Kerja</p><p id="s5-aive">AI Video Editor</p></div>
+      </div>
+    </div>
+    <div id="s5-cur" class="cursor"><div class="cur-ring"></div><svg width="46" height="56" viewBox="0 0 46 56"><path d="M3 3 L3 44 L14 34 L22 52 L30 48 L22 31 L38 31 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+      tl.fromTo("#s5-win", { opacity: 0, scale: 1.15, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 0.0);
+      // cursor path (main coords: window left 130, top 520; main panel +260, +54)
+      UI.cursor(tl, "#s5-cur", [{ x: 980, y: 1300, t: 0 }, { x: 260, y: 610, t: 1.1, d: 0.55 }, { x: 260, y: 610, t: 1.25, click: true }, { x: 470, y: 880, t: 1.95, d: 0.45 }, { x: 470, y: 880, t: 2.0, click: true }, { x: 480, y: 1012, t: 2.3, d: 0.25 }, { x: 480, y: 1012, t: 2.36, click: true }, { x: 700, y: 880, t: 2.8, d: 0.35 }, { x: 700, y: 880, t: 2.85, click: true }, { x: 720, y: 1072, t: 3.45, d: 0.3 }, { x: 720, y: 1072, t: 3.52, click: true }]);
+      tl.fromTo("#s5-cur", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.5);
+      UI.click(tl, "#s5-new", 1.25);
+      // new chat opens
+      UI.pop(tl, ["#s5-title", "#s5-in"], 1.35, { st: 0.08, y: 30 });
+      UI.pop(tl, ["#s5-env", "#s5-fold"], 1.55, { st: 0.08, y: 20 });
+      // env menu: Local
+      tl.fromTo("#s5-m1", { opacity: 0, y: -20, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.02);
+      tl.set("#s5-loc", { backgroundColor: "#355cff", color: "#fff" }, 2.28);
+      tl.to("#s5-m1", { opacity: 0, duration: 0.12, immediateRender: false }, 2.45);
+      tl.set("#s5-envt", { textContent: "Local" }, 2.42);
+      tl.to("#s5-env", { backgroundColor: "#1f6b43", borderColor: "#46c27f", duration: 0.2, immediateRender: false }, 2.42);
+      tl.set("#s5-envdot", { backgroundColor: "#6fe3a3" }, 2.42);
+      UI.click(tl, "#s5-env", 2.42);
+      // folder menu: AI Video Editor
+      tl.fromTo("#s5-m2", { opacity: 0, y: -20, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.88);
+      tl.set("#s5-aive", { backgroundColor: "#355cff", color: "#fff" }, 3.3);
+      tl.to("#s5-m2", { opacity: 0, duration: 0.12, immediateRender: false }, 3.58);
+      tl.set("#s5-foldt", { textContent: "AI Video Editor ✓" }, 3.56);
+      tl.to("#s5-fold", { backgroundColor: "#355cff", borderColor: "#9db3ff", duration: 0.2, immediateRender: false }, 3.56);
+      UI.click(tl, "#s5-fold", 3.56);
+      tl.to(["#s5-win", "#s5-cur"], { opacity: 0, y: -80, scale: 0.92, filter: "blur(12px)", duration: 0.24, ease: "power3.in", immediateRender: false }, 3.9);
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

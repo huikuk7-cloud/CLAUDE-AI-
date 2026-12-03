@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #s9-root { position: absolute; inset: 0; }
+    #s9-chat { left: 545px; top: 560px; width: 420px; height: 430px; }
+    .s9-msgs { position: absolute; left: 20px; right: 20px; top: 76px; }
+    .s9-me { margin-left: auto; width: fit-content; max-width: 340px; padding: 16px 20px; border-radius: 22px 22px 6px 22px; background: #355cff; font: 600 28px/1.25 "Outfit"; color: #fff; min-height: 66px; min-width: 60px; }
+    .s9-ai { margin-top: 18px; width: fit-content; max-width: 360px; padding: 16px 20px; border-radius: 22px 22px 22px 6px; background: #262b40; border: 2px solid #3a4160; font: 600 28px/1.25 "Outfit"; color: #fff; }
+    .s9-ai b { color: #f08a5d; font-family: "JetBrains Mono", monospace; margin-right: 6px; }
+    #s9-note { left: 560px; top: 1010px; width: 400px; font: 700 54px/1 "Caveat"; color: #ffb38f; transform-origin: 0 50%; }
+    #s9-arrow { left: 520px; top: 1060px; }
+    #s9-ai, #s9-me { opacity: 0; }
+  </style>
+  <div id="s9-root" data-composition-id="s9" data-width="1080" data-height="1920">
+    <div id="s9-chat" class="win">
+      <div class="bar"><span class="dot3"><i></i><i></i><i></i></span>Claude</div>
+      <div class="s9-msgs"><div id="s9-me" class="s9-me"><span id="s9-t"></span></div><div id="s9-ai" class="s9-ai"><b>&gt;_</b>Siap, hook dah besar ✓</div></div>
+    </div>
+    <div id="s9-note" class="abs">kurang? bagitau je</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s9-chat", { opacity: 0, x: 260, rotationY: -25 }, { opacity: 1, x: 0, rotationY: 0, duration: 0.5, ease: "expo.out" }, 0.25);
+      tl.fromTo("#s9-note", { opacity: 0, scale: 0.4, rotation: -10 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.4, ease: "back.out(2.4)" }, 0.85);
+      tl.fromTo("#s9-me", { opacity: 0, scale: 0.6, transformOrigin: "100% 100%" }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.4)" }, 1.95);
+      UI.type(tl, document.getElementById("s9-t"), "besarkan hook dia", 2.0, 20);
+      tl.fromTo("#s9-ai", { opacity: 0, y: 20, scale: 0.7, transformOrigin: "0% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 3.35);
+      tl.to(["#s9-chat", "#s9-note"], { opacity: 0, x: 200, filter: "blur(10px)", duration: 0.25, ease: "power3.in", immediateRender: false }, 3.68);
+      window.__timelines["s9"] = tl;
+    })();
+  </script>
+</template>

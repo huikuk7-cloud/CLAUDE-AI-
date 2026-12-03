@@ -1,0 +1,93 @@
+<template>
+  <style>
+    #s8-root { position: absolute; inset: 0; }
+    #s8-ex { left: 130px; top: 540px; width: 820px; height: 330px; }
+    #s8-ex .folder { top: 100px; }
+    #s8-ex .flabel { top: 228px; }
+    #s8-badge { left: 362px; top: 626px; width: 48px; height: 48px; border-radius: 50%; background: #ff4d55; border: 3px solid #fff; font: 800 26px/42px "Outfit"; text-align: center; }
+    #s8-file { left: 690px; top: 930px; width: 230px; height: 190px; border-radius: 20px; background: #1d2133; border: 2px solid #3a4160; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+    #s8-file .th { position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(160deg, #2a3a7a, #10162e); overflow: hidden; }
+    #s8-file .th img { position: absolute; left: 70px; top: 14px; width: 90px; }
+    #s8-file p { position: absolute; left: 14px; bottom: 14px; font: 600 22px "JetBrains Mono", monospace; color: #dfe4ff; }
+    #s8-pr { left: 150px; top: 560px; width: 780px; height: 230px; padding: 28px 32px; }
+    #s8-pr h5 { font: 800 26px "JetBrains Mono", monospace; color: #355cff; letter-spacing: 0.04em; }
+    #s8-pr p { font: 500 26px/1.5 "JetBrains Mono", monospace; color: #3a3530; margin-top: 12px; }
+    #s8-key { left: 720px; top: 520px; padding: 12px 22px; border-radius: 14px; background: #fff; color: #111; font: 800 30px "JetBrains Mono", monospace; box-shadow: 0 8px 0 #b9b4ad, 0 16px 30px rgba(0,0,0,0.4); }
+    #s8-ed { left: 120px; top: 520px; width: 840px; height: 600px; }
+    #s8-pv { position: absolute; left: 290px; top: 70px; width: 260px; height: 230px; border-radius: 16px; background: linear-gradient(160deg, #2a3a7a, #10162e); overflow: hidden; border: 2px solid #3a4160; }
+    #s8-pv img { position: absolute; left: 70px; top: 18px; width: 120px; }
+    #s8-sub { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; }
+    #s8-sub span { background: #ffd23f; color: #111; font: 900 24px "Outfit"; padding: 4px 10px; border-radius: 6px; }
+    .s8-lab { position: absolute; left: 24px; width: 110px; font: 800 20px "Outfit"; letter-spacing: 0.08em; color: #8e95b3; }
+    .s8-row { position: absolute; left: 140px; width: 670px; height: 56px; border-radius: 10px; background: #10131f; overflow: hidden; }
+    #s8-v { display: flex; align-items: center; padding: 0 6px; }
+    .s8-seg { height: 44px; display: flex; align-items: center; gap: 3px; overflow: hidden; flex: none; }
+    .s8-seg i { width: 4px; border-radius: 2px; background: #7aa2ff; display: block; flex: none; }
+    .s8-gap { height: 44px; flex: none; background: rgba(255,77,85,0.35); border: 2px solid #ff4d55; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; font: 700 15px "Outfit"; color: #ffb3b6; }
+    .s8-pill { position: absolute; top: 12px; height: 32px; border-radius: 8px; background: #ffd23f; }
+    #s8-mus { clip-path: inset(0 100% 0 0); display: flex; align-items: center; gap: 3px; padding: 0 8px; }
+    #s8-mus i { width: 4px; border-radius: 2px; background: #46c27f; display: block; flex: none; }
+    #s8-head { position: absolute; left: 140px; top: 330px; width: 4px; height: 250px; background: #fff; border-radius: 2px; box-shadow: 0 0 12px rgba(255,255,255,0.8); }
+    #s8-done { left: 380px; top: 1080px; }
+    #s8-badge, #s8-file, #s8-pr, #s8-key, #s8-ed, #s8-done, #s8-sub, .s8-pill { opacity: 0; }
+  </style>
+  <div id="s8-root" data-composition-id="s8" data-width="1080" data-height="1920">
+    <div id="s8-ex" class="win">
+      <div class="bar"><span class="dot3"><i></i><i></i><i></i></span>Documents › AI Video Editor</div>
+      <div id="s8-f1" class="folder" style="left:110px"></div><div class="flabel" style="left:90px;color:#fff">raw_footage</div>
+      <div class="folder" style="left:335px"></div><div class="flabel" style="left:315px">references</div>
+      <div class="folder" style="left:560px"></div><div class="flabel" style="left:540px">exports</div>
+    </div>
+    <div id="s8-badge" class="abs">1</div>
+    <div id="s8-file" class="abs" data-layout-ignore><div class="th"><img src="assets/img/head.png" alt=""></div><p>klip_mentah.mp4</p></div>
+    <div id="s8-pr" class="paper"><h5>PROMPT 3 · EDIT</h5><p>Edit video dalam raw_footage ikut gaya aku. Simpan dalam exports.</p></div>
+    <div id="s8-key" class="abs">Ctrl + V</div>
+    <div id="s8-ed" class="win" data-layout-ignore>
+      <div class="bar"><span class="dot3"><i></i><i></i><i></i></span>Claude · sedang edit…</div>
+      <div id="s8-pv"><img src="assets/img/head.png" alt=""><div id="s8-sub"><span>5 LANGKAH</span></div></div>
+      <div class="s8-lab" style="top:362px">VIDEO</div><div id="s8-v" class="s8-row" style="top:345px"></div>
+      <div class="s8-lab" style="top:438px">SUB</div><div id="s8-s" class="s8-row" style="top:421px"></div>
+      <div class="s8-lab" style="top:514px">MUZIK</div><div id="s8-mus" class="s8-row" style="top:497px"></div>
+      <div id="s8-head"></div>
+    </div>
+    <div id="s8-done" class="chip green">✓ exports/final.mp4</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+      // build waveform segments (deterministic heights)
+      const bars = (n, k, amp) => Array.from({ length: n }, (_, i) => `<i style="height:${Math.round(8 + amp * Math.abs(Math.sin(i * 0.9 + k) * Math.cos(i * 0.37 + k * 2)))}px"></i>`).join("");
+      const segW = [150, 120, 160, 140];
+      let v = "";
+      segW.forEach((w, i) => { v += `<div class="s8-seg" style="width:${w}px">${bars(Math.floor(w / 7), i + 1, 34)}</div>`; if (i < 3) v += `<div class="s8-gap" id="s8-g${i}" style="width:${[46, 38, 42][i]}px">delay</div>`; });
+      $("s8-v").innerHTML = v;
+      $("s8-mus").innerHTML = bars(92, 7, 26);
+      $("s8-s").innerHTML = [10, 120, 230, 330, 440, 560].map((x, i) => `<i class="s8-pill" id="s8-p${i}" style="left:${x}px;width:${[90, 80, 70, 90, 95, 80][i]}px;display:block"></i>`).join("");
+      // A: put the raw clip into raw_footage
+      UI.slideUp(tl, "#s8-ex", 0.6, { y: 160 });
+      tl.fromTo("#s8-file", { opacity: 0, x: 300, rotation: 14 }, { opacity: 1, x: 0, rotation: 4, duration: 0.45, ease: "expo.out" }, 1.8);
+      tl.to("#s8-file", { x: -490, y: -325, scale: 0.5, rotation: -6, duration: 0.6, ease: "power3.inOut", immediateRender: false }, 2.6);
+      tl.to("#s8-file", { opacity: 0, scale: 0.2, duration: 0.15, immediateRender: false }, 3.2);
+      tl.to("#s8-f1", { scale: 1.18, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 3.25);
+      tl.fromTo("#s8-badge", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)" }, 3.35);
+      // B: paste the edit prompt
+      tl.to(["#s8-ex", "#s8-badge"], { opacity: 0, y: -60, scale: 0.9, filter: "blur(10px)", duration: 0.25, ease: "power3.in", immediateRender: false }, 3.9);
+      tl.fromTo("#s8-key", { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: "back.out(3)" }, 4.4);
+      tl.to("#s8-key", { y: 8, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, 4.6);
+      tl.fromTo("#s8-pr", { opacity: 0, scale: 0.85, filter: "brightness(2.2) blur(8px)" }, { opacity: 1, scale: 1, filter: "brightness(1) blur(0px)", duration: 0.35, ease: "back.out(1.6)" }, 4.68);
+      tl.to(["#s8-pr", "#s8-key"], { opacity: 0, y: -260, scale: 0.5, duration: 0.3, ease: "power3.in", immediateRender: false }, 5.5);
+      // C: Claude edits — editor zooms up out of the prompt
+      tl.fromTo("#s8-ed", { opacity: 0, scale: 0.6, y: 120 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "expo.out" }, 5.62);
+      tl.to(".s8-gap", { scale: 1.08, duration: 0.12, yoyo: true, repeat: 3, ease: "power2.inOut", immediateRender: false }, 6.3);
+      tl.to(".s8-gap", { width: 0, borderWidth: 0, opacity: 0, duration: 0.35, stagger: 0.12, ease: "power3.inOut", immediateRender: false }, 7.0);
+      tl.fromTo(".s8-pill", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" }, { opacity: 1, scaleX: 1, duration: 0.22, stagger: 0.07, ease: "back.out(2)" }, 7.6);
+      tl.fromTo("#s8-sub", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(3)" }, 7.84);
+      tl.fromTo("#s8-mus", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power2.out" }, 8.55);
+      tl.fromTo("#s8-head", { x: 0 }, { x: 660, duration: 0.85, ease: "power1.inOut" }, 9.45);
+      UI.pop(tl, "#s8-done", 9.95, { y: 20 });
+      tl.to(["#s8-ed", "#s8-done"], { opacity: 0, y: -60, filter: "blur(10px)", duration: 0.2, ease: "power3.in", immediateRender: false }, 10.2);
+      window.__timelines["s8"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #s7-root { position: absolute; inset: 0; color: #1f1a17; }
+    .s7-sw { position: absolute; width: 120px; height: 150px; background: #fff; border-radius: 8px; box-shadow: 0 14px 26px rgba(0,0,0,0.18); padding: 10px; }
+    .s7-sw i { display: block; width: 100px; height: 100px; border-radius: 4px; }
+    .s7-sw small { display: block; font: 600 16px "JetBrains Mono", monospace; color: #8a8178; margin-top: 8px; }
+    #s7-aa { left: 870px; top: 1240px; width: 120px; height: 120px; background: #fff; border-radius: 10px; box-shadow: 0 14px 26px rgba(0,0,0,0.18); font: 700 58px/120px "Fraunces"; font-style: italic; text-align: center; color: #1f1a17; }
+    #s7-pr { left: 140px; top: 520px; width: 800px; height: 250px; padding: 26px 32px; border: 2px solid #e6e1d9; }
+    #s7-pr h5 { font: 800 26px "JetBrains Mono", monospace; color: #355cff; letter-spacing: 0.04em; }
+    #s7-pr p { font: 500 26px "Outfit"; color: #3a3530; margin-top: 10px; }
+    .s7-link { font: 600 22px/1.55 "JetBrains Mono", monospace; color: #355cff; white-space: nowrap; overflow: hidden; }
+    #s7-phones { left: 0; width: 1080px; top: 810px; display: flex; justify-content: center; gap: 18px; }
+    .s7-ph { position: relative; width: 140px; height: 250px; border-radius: 24px; border: 6px solid #15171f; overflow: hidden; box-shadow: 0 16px 30px rgba(0,0,0,0.25); }
+    .s7-ph .cap { position: absolute; left: 14px; right: 14px; top: 26px; height: 16px; border-radius: 8px; background: #fff; }
+    .s7-ph .cap2 { position: absolute; left: 30px; right: 30px; top: 50px; height: 12px; border-radius: 6px; background: #ffd23f; }
+    .s7-ph .play { position: absolute; left: 44px; top: 100px; width: 0; height: 0; border-left: 40px solid rgba(255,255,255,0.9); border-top: 24px solid transparent; border-bottom: 24px solid transparent; }
+    .s7-ht { position: absolute; right: -14px; top: -14px; width: 48px; height: 48px; border-radius: 50%; background: #ff4d6d; color: #fff; font: 700 28px/48px "DejaVu Sans", sans-serif; text-align: center; border: 3px solid #fff; z-index: 2; }
+    .s7-phw { position: relative; }
+    #s7-scan { left: 150px; top: 790px; width: 14px; height: 290px; border-radius: 7px; background: #355cff; box-shadow: 0 0 30px 10px rgba(53,92,255,0.45); }
+    .s7-chip { position: absolute; top: 1100px; padding: 10px 20px; border-radius: 999px; background: #1f1a17; color: #fff; font: 700 26px "Outfit"; white-space: nowrap; }
+    #s7-file { left: 360px; top: 1092px; padding: 14px 26px; border-radius: 18px; background: #355cff; color: #fff; font: 800 30px "JetBrains Mono", monospace; box-shadow: 0 16px 30px rgba(53,92,255,0.4); }
+    #s7-pr, #s7-phones .s7-phw, .s7-ht, #s7-scan, .s7-chip, #s7-file { opacity: 0; }
+  </style>
+  <div id="s7-root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div data-layout-ignore id="s7-sw1" class="s7-sw" style="left:120px;top:560px"><i style="background:#2747e0"></i><small>#2747E0</small></div>
+    <div data-layout-ignore id="s7-sw2" class="s7-sw" style="left:840px;top:600px"><i style="background:#d9694a"></i><small>#D9694A</small></div>
+    <div data-layout-ignore id="s7-sw3" class="s7-sw" style="left:880px;top:1440px"><i style="background:#f6c744"></i><small>#F6C744</small></div>
+    <div id="s7-aa" class="abs">Aa</div>
+    <div id="s7-pr" class="paper"><h5>PROMPT 2 · AJAR GAYA</h5><p>Belajar gaya video daripada link ni:</p>
+      <div class="s7-link" id="s7-l1"></div><div class="s7-link" id="s7-l2"></div><div class="s7-link" id="s7-l3"></div></div>
+    <div id="s7-phones" class="abs">
+      <div class="s7-phw" id="s7-p1"><div class="s7-ph" style="background:linear-gradient(160deg,#ff8a5b,#7c3aed)"><i class="cap"></i><i class="cap2"></i><i class="play"></i></div><div class="s7-ht">♥</div></div>
+      <div class="s7-phw" id="s7-p2"><div class="s7-ph" style="background:linear-gradient(160deg,#22d3ee,#1e3a8a)"><i class="cap"></i><i class="cap2"></i><i class="play"></i></div><div class="s7-ht">♥</div></div>
+      <div class="s7-phw" id="s7-p3"><div class="s7-ph" style="background:linear-gradient(160deg,#fbbf24,#b91c1c)"><i class="cap"></i><i class="cap2"></i><i class="play"></i></div><div class="s7-ht">♥</div></div>
+      <div class="s7-phw" id="s7-p4"><div class="s7-ph" style="background:linear-gradient(160deg,#4ade80,#0f766e)"><i class="cap"></i><i class="cap2"></i><i class="play"></i></div><div class="s7-ht">♥</div></div>
+      <div class="s7-phw" id="s7-p5"><div class="s7-ph" style="background:linear-gradient(160deg,#f472b6,#312e81)"><i class="cap"></i><i class="cap2"></i><i class="play"></i></div><div class="s7-ht">♥</div></div>
+    </div>
+    <div id="s7-scan" class="abs"></div>
+    <div id="s7-c1" class="s7-chip" style="left:150px">font</div>
+    <div id="s7-c2" class="s7-chip" style="left:270px">warna</div>
+    <div id="s7-c3" class="s7-chip" style="left:418px">caption</div>
+    <div id="s7-c4" class="s7-chip" style="left:590px">cut &amp; zoom</div>
+    <div id="s7-c5" class="s7-chip" style="left:790px">muzik</div>
+    <div id="s7-file" class="abs">GAYA-KU.md ✓</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+      // style board: swatches and type card land around the presenter's clipboard
+      tl.fromTo(["#s7-sw1", "#s7-sw2", "#s7-sw3", "#s7-aa"], { opacity: 0, scale: 0.3, rotation: (i) => [-30, 30, 20, -20][i] }, { opacity: 1, scale: 1, rotation: (i) => [-8, 7, -6, 5][i], duration: 0.45, stagger: 0.12, ease: "back.out(2)" }, 0.35);
+      tl.to(["#s7-sw1", "#s7-sw2", "#s7-sw3", "#s7-aa"], { y: (i) => (i % 2 ? 12 : -12), duration: 0.7, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, 0.9);
+      tl.to(["#s7-sw1", "#s7-sw2", "#s7-sw3", "#s7-aa"], { opacity: 0, scale: 0.4, x: (i) => (i % 2 ? 300 : -300), duration: 0.3, stagger: 0.03, ease: "power3.in", immediateRender: false }, 1.85);
+      // prompt card + 3–5 reference videos
+      UI.slideUp(tl, "#s7-pr", 2.1, { y: 160 });
+      tl.fromTo(["#s7-p1", "#s7-p2", "#s7-p3"], { opacity: 0, y: -260, rotation: (i) => (i - 1) * 14 }, { opacity: 1, y: 0, rotation: 0, duration: 0.5, stagger: 0.1, ease: "bounce.out" }, 2.55);
+      tl.fromTo(["#s7-p4", "#s7-p5"], { opacity: 0, y: -260, rotation: 12 }, { opacity: 1, y: 0, rotation: 0, duration: 0.5, stagger: 0.1, ease: "bounce.out" }, 2.95);
+      UI.type(tl, $("s7-l1"), "tiktok.com/@kreator/video/71…", 3.45, 60);
+      UI.type(tl, $("s7-l2"), "tiktok.com/@editor/video/72…", 3.8, 60);
+      UI.type(tl, $("s7-l3"), "tiktok.com/@studio/video/73…", 4.15, 60);
+      // "suka": hearts pop
+      tl.fromTo(".s7-ht", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.07, ease: "back.out(3)" }, 4.55);
+      // "ke dalam prompt ni": card pulses
+      tl.to("#s7-pr", { scale: 1.04, borderColor: "#355cff", duration: 0.15, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 5.8);
+      // Claude learns: scan sweep, style traits lift out
+      tl.fromTo("#s7-scan", { opacity: 0, x: 0 }, { opacity: 1, x: 0, duration: 0.1 }, 6.55);
+      tl.to("#s7-scan", { x: 765, duration: 0.7, ease: "power1.inOut", immediateRender: false }, 6.6);
+      tl.to("#s7-scan", { opacity: 0, duration: 0.15, immediateRender: false }, 7.3);
+      tl.fromTo(".s7-chip", { opacity: 0, y: -120, scale: 0.4 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, stagger: 0.08, ease: "back.out(2.2)" }, 6.8);
+      // "tiru gaya": traits fold into one style file
+      tl.to(".s7-chip", { x: (i) => [300, 170, 30, -150, -330][i], scale: 0.4, opacity: 0, duration: 0.3, stagger: 0.03, ease: "power3.in", immediateRender: false }, 7.82);
+      tl.fromTo("#s7-file", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.6)" }, 8.08);
+      tl.to(["#s7-pr", "#s7-phones", "#s7-file"], { opacity: 0, y: -60, filter: "blur(10px)", duration: 0.25, stagger: 0.03, ease: "power3.in", immediateRender: false }, 8.55);
+      window.__timelines["s7"] = tl;
+    })();
+  </script>
+</template>

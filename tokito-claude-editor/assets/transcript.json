@@ -1,0 +1,972 @@
+[
+{
+"text": "Nak",
+"start": 0.0,
+"end": 0.12
+},
+{
+"text": "posting",
+"start": 0.12,
+"end": 0.44
+},
+{
+"text": "tiap",
+"start": 0.44,
+"end": 0.78
+},
+{
+"text": "hari,",
+"start": 0.78,
+"end": 1.06
+},
+{
+"text": "tapi",
+"start": 1.3,
+"end": 1.56
+},
+{
+"text": "malas",
+"start": 1.56,
+"end": 1.96
+},
+{
+"text": "edit",
+"start": 1.96,
+"end": 2.12
+},
+{
+"text": "video?",
+"start": 2.12,
+"end": 2.4
+},
+{
+"text": "Sini",
+"start": 2.8,
+"end": 3.3
+},
+{
+"text": "aku",
+"start": 3.3,
+"end": 3.56
+},
+{
+"text": "tunjuk",
+"start": 3.56,
+"end": 3.86
+},
+{
+"text": "cara",
+"start": 3.86,
+"end": 4.24
+},
+{
+"text": "jadikan",
+"start": 4.24,
+"end": 4.68
+},
+{
+"text": "Claude",
+"start": 4.68,
+"end": 4.96
+},
+{
+"text": "sebagai",
+"start": 4.96,
+"end": 5.3
+},
+{
+"text": "editor",
+"start": 5.3,
+"end": 5.78
+},
+{
+"text": "video",
+"start": 5.78,
+"end": 6.1
+},
+{
+"text": "korang",
+"start": 6.1,
+"end": 6.46
+},
+{
+"text": "dalam",
+"start": 6.46,
+"end": 6.7
+},
+{
+"text": "lima",
+"start": 6.7,
+"end": 7.26
+},
+{
+"text": "langkah",
+"start": 7.26,
+"end": 7.68
+},
+{
+"text": "je.",
+"start": 7.68,
+"end": 7.92
+},
+{
+"text": "Pertama,",
+"start": 8.32,
+"end": 8.82
+},
+{
+"text": "muat",
+"start": 9.12,
+"end": 9.2
+},
+{
+"text": "turun",
+"start": 9.2,
+"end": 9.48
+},
+{
+"text": "aplikasi",
+"start": 9.48,
+"end": 9.96
+},
+{
+"text": "Claude",
+"start": 9.96,
+"end": 10.2
+},
+{
+"text": "desktop.",
+"start": 10.2,
+"end": 10.6
+},
+{
+"text": "Lepas",
+"start": 10.94,
+"end": 11.26
+},
+{
+"text": "tu",
+"start": 11.26,
+"end": 11.5
+},
+{
+"text": "buka",
+"start": 11.5,
+"end": 11.82
+},
+{
+"text": "tab",
+"start": 11.82,
+"end": 12.04
+},
+{
+"text": "Code.",
+"start": 12.04,
+"end": 12.24
+},
+{
+"text": "Jangan",
+"start": 12.64,
+"end": 12.78
+},
+{
+"text": "pakai",
+"start": 12.78,
+"end": 12.94
+},
+{
+"text": "yang",
+"start": 12.94,
+"end": 13.14
+},
+{
+"text": "dekat",
+"start": 13.14,
+"end": 13.3
+},
+{
+"text": "browser",
+"start": 13.3,
+"end": 13.6
+},
+{
+"text": "sebab",
+"start": 13.6,
+"end": 13.96
+},
+{
+"text": "Claude",
+"start": 13.96,
+"end": 14.2
+},
+{
+"text": "kena",
+"start": 14.2,
+"end": 14.4
+},
+{
+"text": "buka",
+"start": 14.4,
+"end": 14.6
+},
+{
+"text": "file",
+"start": 14.6,
+"end": 14.92
+},
+{
+"text": "dekat",
+"start": 14.92,
+"end": 15.18
+},
+{
+"text": "komputer.",
+"start": 15.18,
+"end": 15.48
+},
+{
+"text": "Kedua,",
+"start": 16.08,
+"end": 16.48
+},
+{
+"text": "buat",
+"start": 16.78,
+"end": 16.86
+},
+{
+"text": "satu",
+"start": 16.86,
+"end": 17.26
+},
+{
+"text": "folder",
+"start": 17.26,
+"end": 17.64
+},
+{
+"text": "nama",
+"start": 17.64,
+"end": 18.0
+},
+{
+"text": "dia",
+"start": 18.0,
+"end": 18.1
+},
+{
+"text": "AI",
+"start": 18.1,
+"end": 18.54
+},
+{
+"text": "Video",
+"start": 18.54,
+"end": 18.98
+},
+{
+"text": "Editor.",
+"start": 18.98,
+"end": 19.4
+},
+{
+"text": "Dalam",
+"start": 19.8,
+"end": 20.1
+},
+{
+"text": "tu",
+"start": 20.1,
+"end": 20.3
+},
+{
+"text": "buat",
+"start": 20.3,
+"end": 20.5
+},
+{
+"text": "3",
+"start": 20.5,
+"end": 20.9
+},
+{
+"text": "folder.",
+"start": 20.9,
+"end": 21.28
+},
+{
+"text": "Raw",
+"start": 21.64,
+"end": 21.84
+},
+{
+"text": "footage",
+"start": 21.84,
+"end": 22.18
+},
+{
+"text": "untuk",
+"start": 22.18,
+"end": 22.58
+},
+{
+"text": "video",
+"start": 22.58,
+"end": 22.84
+},
+{
+"text": "mentah.",
+"start": 22.84,
+"end": 23.2
+},
+{
+"text": "References",
+"start": 23.56,
+"end": 23.94
+},
+{
+"text": "untuk",
+"start": 23.94,
+"end": 24.32
+},
+{
+"text": "video",
+"start": 24.32,
+"end": 24.68
+},
+{
+"text": "contoh",
+"start": 24.68,
+"end": 25.14
+},
+{
+"text": "dan",
+"start": 25.14,
+"end": 25.38
+},
+{
+"text": "exports",
+"start": 25.38,
+"end": 25.78
+},
+{
+"text": "untuk",
+"start": 25.78,
+"end": 26.2
+},
+{
+"text": "hasil",
+"start": 26.2,
+"end": 26.7
+},
+{
+"text": "akhir",
+"start": 26.7,
+"end": 26.92
+},
+{
+"text": "dia.",
+"start": 26.92,
+"end": 27.18
+},
+{
+"text": "Lepas",
+"start": 27.18,
+"end": 27.8
+},
+{
+"text": "tu",
+"start": 27.8,
+"end": 27.98
+},
+{
+"text": "buka",
+"start": 27.98,
+"end": 28.32
+},
+{
+"text": "chat",
+"start": 28.32,
+"end": 28.56
+},
+{
+"text": "baru,",
+"start": 28.56,
+"end": 28.86
+},
+{
+"text": "pilih",
+"start": 29.2,
+"end": 29.44
+},
+{
+"text": "local",
+"start": 29.44,
+"end": 29.68
+},
+{
+"text": "dan",
+"start": 29.68,
+"end": 30.02
+},
+{
+"text": "pilih",
+"start": 30.02,
+"end": 30.42
+},
+{
+"text": "folder",
+"start": 30.42,
+"end": 30.62
+},
+{
+"text": "tadi.",
+"start": 30.62,
+"end": 30.96
+},
+{
+"text": "Ketiga,",
+"start": 31.38,
+"end": 31.76
+},
+{
+"text": "pasang",
+"start": 32.24,
+"end": 32.44
+},
+{
+"text": "semua",
+"start": 32.44,
+"end": 32.66
+},
+{
+"text": "tools",
+"start": 32.66,
+"end": 32.96
+},
+{
+"text": "dia.",
+"start": 32.96,
+"end": 33.16
+},
+{
+"text": "Tak",
+"start": 33.46,
+"end": 33.6
+},
+{
+"text": "payah",
+"start": 33.6,
+"end": 33.76
+},
+{
+"text": "pasang",
+"start": 33.76,
+"end": 33.98
+},
+{
+"text": "satu-satu.",
+"start": 33.98,
+"end": 34.4
+},
+{
+"text": "Tampal",
+"start": 34.72,
+"end": 35.18
+},
+{
+"text": "je",
+"start": 35.18,
+"end": 35.3
+},
+{
+"text": "prompt",
+"start": 35.3,
+"end": 35.52
+},
+{
+"text": "ni",
+"start": 35.52,
+"end": 35.74
+},
+{
+"text": "nanti",
+"start": 35.74,
+"end": 36.1
+},
+{
+"text": "Claude",
+"start": 36.1,
+"end": 36.34
+},
+{
+"text": "yang",
+"start": 36.34,
+"end": 36.5
+},
+{
+"text": "pasangkan",
+"start": 36.5,
+"end": 36.98
+},
+{
+"text": "semuanya.",
+"start": 36.98,
+"end": 37.42
+},
+{
+"text": "Keempat,",
+"start": 37.9,
+"end": 38.38
+},
+{
+"text": "ajar",
+"start": 38.64,
+"end": 38.98
+},
+{
+"text": "gaya",
+"start": 38.98,
+"end": 39.18
+},
+{
+"text": "video.",
+"start": 39.18,
+"end": 39.5
+},
+{
+"text": "Masukkan",
+"start": 39.92,
+"end": 40.38
+},
+{
+"text": "3–5",
+"start": 40.38,
+"end": 41.26
+},
+{
+"text": "link",
+"start": 41.26,
+"end": 41.5
+},
+{
+"text": "video",
+"start": 41.5,
+"end": 41.9
+},
+{
+"text": "yang",
+"start": 41.9,
+"end": 42.1
+},
+{
+"text": "korang",
+"start": 42.1,
+"end": 42.36
+},
+{
+"text": "suka",
+"start": 42.36,
+"end": 42.54
+},
+{
+"text": "gaya",
+"start": 42.54,
+"end": 42.84
+},
+{
+"text": "dia",
+"start": 42.84,
+"end": 43.08
+},
+{
+"text": "ke",
+"start": 43.08,
+"end": 43.34
+},
+{
+"text": "dalam",
+"start": 43.34,
+"end": 43.58
+},
+{
+"text": "prompt",
+"start": 43.58,
+"end": 43.84
+},
+{
+"text": "ni.",
+"start": 43.84,
+"end": 44.04
+},
+{
+"text": "Nanti",
+"start": 44.3,
+"end": 44.52
+},
+{
+"text": "Claude",
+"start": 44.52,
+"end": 44.76
+},
+{
+"text": "akan",
+"start": 44.76,
+"end": 44.96
+},
+{
+"text": "belajar",
+"start": 44.96,
+"end": 45.4
+},
+{
+"text": "dan",
+"start": 45.4,
+"end": 45.6
+},
+{
+"text": "tiru",
+"start": 45.6,
+"end": 45.88
+},
+{
+"text": "gaya",
+"start": 45.88,
+"end": 46.1
+},
+{
+"text": "tu.",
+"start": 46.1,
+"end": 46.28
+},
+{
+"text": "Kelima,",
+"start": 46.76,
+"end": 47.2
+},
+{
+"text": "boleh",
+"start": 47.42,
+"end": 47.54
+},
+{
+"text": "start",
+"start": 47.54,
+"end": 47.76
+},
+{
+"text": "edit.",
+"start": 47.76,
+"end": 48.02
+},
+{
+"text": "Letak",
+"start": 48.42,
+"end": 48.74
+},
+{
+"text": "video",
+"start": 48.74,
+"end": 48.96
+},
+{
+"text": "mentah",
+"start": 48.96,
+"end": 49.32
+},
+{
+"text": "dalam",
+"start": 49.32,
+"end": 49.54
+},
+{
+"text": "folder",
+"start": 49.54,
+"end": 49.84
+},
+{
+"text": "raw",
+"start": 49.84,
+"end": 50.06
+},
+{
+"text": "footage.",
+"start": 50.06,
+"end": 50.38
+},
+{
+"text": "Lepas",
+"start": 50.66,
+"end": 50.92
+},
+{
+"text": "tu",
+"start": 50.92,
+"end": 51.12
+},
+{
+"text": "tampal",
+"start": 51.12,
+"end": 51.64
+},
+{
+"text": "prompt",
+"start": 51.64,
+"end": 51.9
+},
+{
+"text": "ni.",
+"start": 51.9,
+"end": 52.04
+},
+{
+"text": "Claude",
+"start": 52.36,
+"end": 52.58
+},
+{
+"text": "ni",
+"start": 52.58,
+"end": 52.7
+},
+{
+"text": "akan",
+"start": 52.7,
+"end": 52.84
+},
+{
+"text": "potong",
+"start": 52.84,
+"end": 53.3
+},
+{
+"text": "bahagian",
+"start": 53.3,
+"end": 53.64
+},
+{
+"text": "delay,",
+"start": 53.64,
+"end": 53.92
+},
+{
+"text": "letak",
+"start": 54.22,
+"end": 54.44
+},
+{
+"text": "subtitle,",
+"start": 54.44,
+"end": 55.04
+},
+{
+"text": "tambah",
+"start": 55.18,
+"end": 55.48
+},
+{
+"text": "music",
+"start": 55.48,
+"end": 55.86
+},
+{
+"text": "dan",
+"start": 55.86,
+"end": 56.1
+},
+{
+"text": "susun",
+"start": 56.1,
+"end": 56.54
+},
+{
+"text": "video",
+"start": 56.54,
+"end": 56.86
+},
+{
+"text": "tu.",
+"start": 56.86,
+"end": 57.0
+},
+{
+"text": "Kalau",
+"start": 57.0,
+"end": 57.54
+},
+{
+"text": "ada",
+"start": 57.54,
+"end": 57.72
+},
+{
+"text": "yang",
+"start": 57.72,
+"end": 57.86
+},
+{
+"text": "kurang",
+"start": 57.86,
+"end": 58.18
+},
+{
+"text": "bagitau",
+"start": 58.18,
+"end": 58.58
+},
+{
+"text": "je,",
+"start": 58.58,
+"end": 58.82
+},
+{
+"text": "contohnya",
+"start": 59.02,
+"end": 59.56
+},
+{
+"text": "suruh",
+"start": 59.56,
+"end": 59.88
+},
+{
+"text": "besarkan",
+"start": 59.88,
+"end": 60.3
+},
+{
+"text": "hook",
+"start": 60.3,
+"end": 60.56
+},
+{
+"text": "dia.",
+"start": 60.56,
+"end": 60.74
+},
+{
+"text": "Kalau",
+"start": 61.12,
+"end": 61.38
+},
+{
+"text": "korang",
+"start": 61.38,
+"end": 61.86
+},
+{
+"text": "nak",
+"start": 61.86,
+"end": 61.96
+},
+{
+"text": "prompt",
+"start": 61.96,
+"end": 62.24
+},
+{
+"text": "tu",
+"start": 62.24,
+"end": 62.48
+},
+{
+"text": "dan",
+"start": 62.48,
+"end": 62.68
+},
+{
+"text": "belajar",
+"start": 62.68,
+"end": 62.96
+},
+{
+"text": "lebih",
+"start": 62.96,
+"end": 63.12
+},
+{
+"text": "lanjut",
+"start": 63.12,
+"end": 63.5
+},
+{
+"text": "cara",
+"start": 63.5,
+"end": 63.84
+},
+{
+"text": "buat",
+"start": 63.84,
+"end": 64.04
+},
+{
+"text": "benda",
+"start": 64.04,
+"end": 64.26
+},
+{
+"text": "ni.",
+"start": 64.26,
+"end": 64.44
+},
+{
+"text": "Boleh",
+"start": 64.68,
+"end": 64.84
+},
+{
+"text": "tengok",
+"start": 64.84,
+"end": 65.06
+},
+{
+"text": "info",
+"start": 65.06,
+"end": 65.3
+},
+{
+"text": "dekat",
+"start": 65.3,
+"end": 65.56
+},
+{
+"text": "link",
+"start": 65.56,
+"end": 65.78
+},
+{
+"text": "bio",
+"start": 65.78,
+"end": 66.06
+},
+{
+"text": "atau",
+"start": 66.06,
+"end": 66.36
+},
+{
+"text": "link",
+"start": 66.36,
+"end": 66.62
+},
+{
+"text": "dekat",
+"start": 66.62,
+"end": 66.88
+},
+{
+"text": "caption",
+"start": 66.88,
+"end": 67.16
+},
+{
+"text": "bawah",
+"start": 67.16,
+"end": 67.5
+},
+{
+"text": "ni.",
+"start": 67.5,
+"end": 67.58
+}
+]

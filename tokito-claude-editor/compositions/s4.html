@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #s4-root { position: absolute; inset: 0; }
+    #s4-win { left: 120px; top: 540px; width: 840px; height: 580px; }
+    .s4-side { position: absolute; left: 0; top: 54px; bottom: 0; width: 210px; border-right: 2px solid var(--line); padding: 26px 22px; }
+    .s4-side p { font: 600 26px/2.1 "Outfit"; color: #9aa3c7; display: flex; align-items: center; gap: 12px; }
+    .s4-side p::before { content: ""; width: 26px; height: 20px; border-radius: 4px; background: #eab12c; display: inline-block; }
+    .s4-side p.on { color: #fff; }
+    #s4-path { position: absolute; left: 236px; top: 76px; font: 600 26px "Outfit"; color: #cfd5ee; white-space: nowrap; }
+    #s4-path b { color: #fff; }
+    .s4-g { position: absolute; left: 0; top: 0; width: 840px; height: 580px; }
+    .s4-tag { position: absolute; top: 420px; width: 200px; text-align: center; padding: 8px 0; border-radius: 12px; font: 700 28px "Outfit"; white-space: nowrap; color: #fff; }
+    #s4-sel { left: 0; top: 0; width: 190px; height: 180px; }
+    #s4-g2, #s4-sel, #s4-t1, #s4-t2, #s4-t3 { opacity: 0; }
+  </style>
+  <div id="s4-root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-win" class="win">
+      <div class="bar"><span class="dot3"><i></i><i></i><i></i></span>Fail</div>
+      <div class="s4-side"><p>Desktop</p><p class="on">Documents</p><p>Downloads</p><p>Videos</p></div>
+      <div id="s4-path"><span id="s4-p1">Documents</span><span id="s4-p2" style="position:absolute;left:0;top:0;opacity:0">Documents › <b>AI Video Editor</b></span></div>
+      <div id="s4-g1" class="s4-g">
+        <div class="folder" style="left:260px;top:140px"></div><div class="flabel" style="left:240px;top:268px">Projects</div>
+        <div class="folder" style="left:450px;top:140px"></div><div class="flabel" style="left:430px;top:268px">Kerja</div>
+        <div class="folder" style="left:640px;top:140px"></div><div class="flabel" style="left:620px;top:268px">Foto</div>
+        <div id="s4-nf" class="folder" style="left:260px;top:340px"></div><div id="s4-nfl" class="flabel" style="left:225px;top:468px;width:220px;color:#fff"></div>
+      </div>
+      <div id="s4-g2" class="s4-g">
+        <div id="s4-f1" class="folder" style="left:235px;top:170px"></div><div id="s4-l1" class="flabel" style="left:215px;top:298px">Folder baru</div>
+        <div id="s4-f2" class="folder" style="left:435px;top:170px"></div><div id="s4-l2" class="flabel" style="left:415px;top:298px">Folder baru</div>
+        <div id="s4-f3" class="folder" style="left:635px;top:170px"></div><div id="s4-l3" class="flabel" style="left:615px;top:298px">Folder baru</div>
+        <div id="s4-t1" class="s4-tag" style="left:210px;background:#7c5cff">video mentah</div>
+        <div id="s4-t2" class="s4-tag" style="left:410px;background:#e8784f">video contoh</div>
+        <div id="s4-t3" class="s4-tag" style="left:610px;background:#2f9e5b">hasil akhir</div>
+      </div>
+      <div id="s4-sel" class="selbox"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="s4-cur" class="cursor"><div class="cur-ring"></div><svg width="46" height="56" viewBox="0 0 46 56"><path d="M3 3 L3 44 L14 34 L22 52 L30 48 L22 31 L38 31 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+      UI.slideUp(tl, "#s4-win", 0.05, { y: 220, rx: -18 });
+      // "buat satu folder": new folder pops, selection frame, name typed
+      tl.fromTo("#s4-nf", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.5)" }, 1.25);
+      tl.set("#s4-sel", { x: 240, y: 330 }, 0);
+      UI.select(tl, "#s4-sel", 1.4);
+      UI.type(tl, $("s4-nfl"), "AI Video Editor", 2.1, 13);
+      tl.to("#s4-nf", { y: -10, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 3.05);
+      UI.cursor(tl, "#s4-cur", [{ x: 1000, y: 1300, t: 0 }, { x: 460, y: 960, t: 3.45, d: 0.5 }, { x: 460, y: 960, t: 3.55, click: true }, { x: 460, y: 960, t: 3.72, click: true }, { x: 1020, y: 1350, t: 4.3, d: 0.5 }]);
+      tl.fromTo("#s4-cur", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.9);
+      tl.to("#s4-cur", { opacity: 0, duration: 0.2, immediateRender: false }, 4.1);
+      // double-click: dive into the folder
+      tl.to("#s4-nf", { scale: 5, opacity: 0, duration: 0.35, ease: "power3.in", transformOrigin: "50% 50%", immediateRender: false }, 3.8);
+      tl.to(["#s4-g1 .folder:not(#s4-nf)", "#s4-g1 .flabel", "#s4-sel"], { opacity: 0, duration: 0.15, immediateRender: false }, 3.8);
+      tl.set("#s4-p1", { opacity: 0 }, 4.0);
+      tl.set("#s4-p2", { opacity: 1 }, 4.0);
+      tl.set("#s4-g2", { opacity: 1 }, 4.1);
+      tl.fromTo(["#s4-f1", "#s4-f2", "#s4-f3"], { opacity: 0, scale: 0, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, stagger: 0.14, ease: "back.out(2.2)" }, 4.4);
+      tl.fromTo(["#s4-l1", "#s4-l2", "#s4-l3"], { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.14 }, 4.55);
+      // rename each folder as it is named, then its purpose tag
+      const steps = [["s4-l1", "raw_footage", 5.62, 215, "#s4-t1", 6.85], ["s4-l2", "references", 7.55, 415, "#s4-t2", 8.7], ["s4-l3", "exports", 9.38, 615, "#s4-t3", 10.2]];
+      steps.forEach(([lab, name, t, x, tag, tt], i) => {
+        tl.to("#s4-sel", { x, y: 160, opacity: 1, duration: i ? 0.3 : 0.01, ease: "power3.inOut", immediateRender: false }, t - (i ? 0.3 : 0));
+        tl.to("#s4-f" + (i + 1), { scale: 1.12, duration: 0.15, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, t);
+        UI.type(tl, $(lab), name, t + 0.05, 22, "Folder baru");
+        tl.set("#" + lab, { color: "#fff" }, t);
+        tl.fromTo(tag, { opacity: 0, y: -40, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2.4)", immediateRender: false }, tt);
+      });
+      tl.to("#s4-win", { opacity: 0, y: -80, scale: 0.92, filter: "blur(12px)", duration: 0.26, ease: "power3.in", immediateRender: false }, 10.85);
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

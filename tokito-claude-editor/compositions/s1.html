@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #s1-root { position: absolute; inset: 0; }
+    #s1-cal { left: 150px; top: 560px; width: 780px; height: 260px; padding: 26px 30px; }
+    #s1-cal h3 { font: 800 32px "Outfit"; display: flex; justify-content: space-between; }
+    #s1-cal h3 span { font: 600 24px "Outfit"; color: #8a8178; }
+    .s1-days { display: flex; gap: 12px; margin-top: 22px; }
+    .s1-d { width: 92px; height: 136px; border-radius: 16px; background: #f0ece6; text-align: center; padding-top: 10px; }
+    .s1-d small { display: block; font: 600 20px "Outfit"; color: #8a8178; }
+    .s1-d b { display: block; font: 800 34px "Outfit"; }
+    .s1-d i { display: block; width: 44px; height: 44px; margin: 8px auto 0; border-radius: 50%; background: #2f9e5b; position: relative; }
+    .s1-d i::after { content: ""; position: absolute; left: 15px; top: 7px; width: 11px; height: 22px; border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(40deg); }
+    #s1-ed { left: 120px; top: 850px; width: 840px; height: 290px; }
+    .s1-trk { position: absolute; left: 30px; right: 30px; height: 30px; }
+    .s1-trk i { position: absolute; top: 0; height: 30px; border-radius: 8px; display: block; }
+    #s1-stamp { left: 290px; top: 905px; width: 500px; text-align: center; font: 900 92px/1 "Outfit"; color: #ff4d55; border: 9px solid #ff4d55; border-radius: 20px; padding: 14px 0; letter-spacing: 0.02em; background: rgba(20,10,20,0.35); }
+  </style>
+  <div id="s1-root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-cal" class="paper">
+      <h3>Kalender konten <span>posting · tiap hari</span></h3>
+      <div class="s1-days">
+        <div class="s1-d"><small>Isn</small><b>10</b><i id="s1-k0"></i></div><div class="s1-d"><small>Sel</small><b>11</b><i id="s1-k1"></i></div><div class="s1-d"><small>Rab</small><b>12</b><i id="s1-k2"></i></div><div class="s1-d"><small>Kha</small><b>13</b><i id="s1-k3"></i></div><div class="s1-d"><small>Jum</small><b>14</b><i id="s1-k4"></i></div><div class="s1-d"><small>Sab</small><b>15</b><i id="s1-k5"></i></div><div class="s1-d"><small>Ahd</small><b>16</b><i id="s1-k6"></i></div>
+      </div>
+    </div>
+    <div id="s1-ed" class="win">
+      <div class="bar"><span class="dot3"><i></i><i></i><i></i></span>projek_final_v7_betul.mp4</div>
+      <div class="s1-trk" style="top:80px"><i style="left:0;width:150px;background:#7c5cff"></i><i style="left:170px;width:90px;background:#ff6b8b"></i><i style="left:280px;width:210px;background:#4cc38a"></i><i style="left:510px;width:120px;background:#ffb547"></i><i style="left:650px;width:130px;background:#5ab0ff"></i></div>
+      <div class="s1-trk" style="top:125px"><i style="left:40px;width:110px;background:#ffb547"></i><i style="left:180px;width:240px;background:#5ab0ff"></i><i style="left:440px;width:80px;background:#7c5cff"></i><i style="left:540px;width:200px;background:#ff6b8b"></i></div>
+      <div class="s1-trk" style="top:170px"><i style="left:0;width:300px;background:#4cc38a"></i><i style="left:320px;width:60px;background:#ffb547"></i><i style="left:400px;width:180px;background:#7c5cff"></i><i style="left:600px;width:180px;background:#5ab0ff"></i></div>
+      <div class="s1-trk" style="top:215px"><i style="left:70px;width:180px;background:#ff6b8b"></i><i style="left:270px;width:130px;background:#4cc38a"></i><i style="left:420px;width:300px;background:#ffb547"></i></div>
+    </div>
+    <div id="s1-stamp" class="abs">MALAS EDIT</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // frame 0: calendar already there (thumbnail), checks fill as "tiap hari" is said
+      tl.fromTo("#s1-cal", { scale: 0.96 }, { scale: 1, duration: 0.5, ease: "expo.out" }, 0);
+      [0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92].forEach((t, i) => tl.fromTo("#s1-k" + i, { scale: 0, rotation: -60 }, { scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)" }, t));
+      // "tapi malas edit": editor slides up under it, calendar recedes
+      tl.to("#s1-cal", { y: -30, scale: 0.94, opacity: 0.55, duration: 0.4, ease: "power3.out", immediateRender: false }, 1.25);
+      UI.slideUp(tl, "#s1-ed", 1.25, { y: 300, rx: -25 });
+      tl.fromTo(".s1-trk i", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.3, stagger: 0.012, ease: "power3.out" }, 1.4);
+      tl.fromTo("#s1-stamp", { opacity: 0, scale: 2.4, rotation: -4 }, { opacity: 1, scale: 1, rotation: -9, duration: 0.24, ease: "power4.in" }, 1.58);
+      tl.to("#s1-ed", { x: 10, duration: 0.05, yoyo: true, repeat: 5, ease: "none", immediateRender: false }, 1.82);
+      tl.to("#s1-stamp", { scale: 1.08, duration: 0.1, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 2.12);
+      // exit: everything sucked into the centre with blur (into the next glow)
+      tl.to(["#s1-cal", "#s1-ed", "#s1-stamp"], { scale: 0.3, y: -60, opacity: 0, filter: "blur(16px)", duration: 0.3, ease: "power3.in", stagger: 0.03, immediateRender: false }, 2.42);
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

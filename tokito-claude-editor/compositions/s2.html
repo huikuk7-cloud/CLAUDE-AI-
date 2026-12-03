@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #s2-root { position: absolute; inset: 0; }
+    #s2-icon { left: 445px; top: 560px; width: 190px; height: 190px; font-size: 66px; }
+    #s2-ring { left: 405px; top: 520px; width: 270px; height: 270px; border-radius: 50%; border: 5px solid rgba(255,170,120,0.8); }
+    #s2-c1wrap { left: 0; width: 1080px; top: 790px; text-align: center; }
+    #s2-c2wrap { left: 0; width: 1080px; top: 790px; text-align: center; }
+    #s2-c2 { position: relative; display: inline-flex; }
+    .s2-b { position: absolute; padding: 12px 22px; border-radius: 20px; background: #1d2133; border: 2px solid #3a4160; font: 700 30px "Outfit"; color: #fff; white-space: nowrap; }
+    .s2-b em { font-style: normal; font-family: "DejaVu Sans", sans-serif; color: #ffb38f; margin-right: 8px; }
+    #s2-tiles { left: 0; width: 1080px; top: 930px; display: flex; justify-content: center; gap: 18px; }
+    .s2-t { width: 150px; height: 170px; border-radius: 26px; background: #1a1e30; border: 3px solid #39405e; text-align: center; padding-top: 18px; }
+    .s2-t b { display: block; font: 900 72px/1 "Outfit"; color: #fff; }
+    .s2-t small { display: block; margin-top: 18px; font: 800 20px "Outfit"; letter-spacing: 0.06em; color: #9aa3c7; }
+    .s2-t.on { background: #355cff; border-color: #9db3ff; }
+    .s2-t.on small { color: #dfe6ff; }
+  </style>
+  <div id="s2-root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-ring" class="abs"></div>
+    <div id="s2-icon" class="appicon">&gt;_</div>
+    <div id="s2-c1wrap" class="abs"><div id="s2-c1" class="chip white" style="position:relative">Claude</div></div>
+    <div id="s2-c2wrap" class="abs"><div id="s2-c2" class="chip blue" style="position:relative">jadi editor video</div></div>
+    <div id="s2-b1" class="s2-b" style="left:180px;top:600px"><em>✂</em>potong</div>
+    <div id="s2-b2" class="s2-b" style="left:700px;top:560px"><em>CC</em>subtitle</div>
+    <div id="s2-b3" class="s2-b" style="left:720px;top:700px"><em>♪</em>muzik</div>
+    <div id="s2-tiles" class="abs" data-layout-ignore>
+      <div class="s2-t on"><b>1</b><small>MUAT TURUN</small></div><div class="s2-t"><b>2</b><small>FOLDER</small></div><div class="s2-t"><b>3</b><small>PASANG</small></div><div class="s2-t"><b>4</b><small>GAYA</small></div><div class="s2-t"><b>5</b><small>EDIT</small></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // the app icon floats in the glow, out of focus, and snaps sharp on "Claude"
+      tl.fromTo("#s2-icon", { opacity: 0, scale: 0.5, filter: "blur(24px)" }, { opacity: 0.55, scale: 0.8, filter: "blur(14px)", duration: 0.8, ease: "power2.out" }, 0.05);
+      tl.to("#s2-icon", { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "back.out(2.4)", immediateRender: false }, 1.82);
+      tl.fromTo("#s2-ring", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1.25, duration: 0.6, ease: "power2.out" }, 1.9);
+      tl.to("#s2-ring", { opacity: 0, duration: 0.3, immediateRender: false }, 2.4);
+      UI.pop(tl, "#s2-c1", 1.95, { y: 20 });
+      // "editor video": chip turns into the job title, three skills orbit out
+      tl.to("#s2-c1", { opacity: 0, scale: 0.6, duration: 0.15, ease: "power2.in", immediateRender: false }, 2.5);
+      UI.pop(tl, "#s2-c2", 2.58, { y: 0, s: 0.5 });
+      ["#s2-b1", "#s2-b2", "#s2-b3"].forEach((b, i) => tl.fromTo(b, { opacity: 0, x: (i ? -160 : 200), y: 80, scale: 0.3 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 2.65 + i * 0.12));
+      ["#s2-b1", "#s2-b2", "#s2-b3"].forEach((b, i) => tl.to(b, { y: i % 2 ? 10 : -10, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, 3.15 + i * 0.1));
+      // "dalam lima langkah": everything lifts, five step tiles deal in
+      tl.to(["#s2-icon", "#s2-c2wrap", "#s2-b1", "#s2-b2", "#s2-b3"], { y: -60, scale: 0.9, duration: 0.4, ease: "power3.out", immediateRender: false }, 3.7);
+      tl.fromTo("#s2-tiles .s2-t", { opacity: 0, y: 160, rotation: (i) => (i - 2) * 8, scale: 0.6 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.45, stagger: 0.09, ease: "back.out(1.7)" }, 3.85);
+      tl.to("#s2-tiles .s2-t", { y: -22, duration: 0.14, stagger: 0.05, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 4.5);
+      // exit: tiles fly up into the step tracker, the rest blurs away
+      tl.to(["#s2-icon", "#s2-c2wrap", "#s2-b1", "#s2-b2", "#s2-b3"], { opacity: 0, filter: "blur(14px)", scale: 0.7, duration: 0.25, ease: "power3.in", immediateRender: false }, 5.0);
+      tl.to("#s2-tiles", { y: -520, scale: 0.42, opacity: 0, duration: 0.4, ease: "power3.in", immediateRender: false }, 5.05);
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>
