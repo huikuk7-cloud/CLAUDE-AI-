@@ -5,7 +5,7 @@ Voiceover (assets/mix.wav) and product footage (assets/product.mp4) are used as 
 import json, os
 
 W, H = 1080, 1920
-VO_DUR = 38.5
+VO_DUR = 37.83
 
 # ------------------------------------------------------------------ shared rig (inlined in each scene)
 COMMON = r"""
@@ -401,7 +401,7 @@ INDEX = f"""<!doctype html>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{VO_DUR}" data-width="{W}" data-height="{H}">
 {chr(10).join(hosts)}
-      <video id="prod" class="clip" src="assets/product.mp4" muted playsinline data-start="22.32" data-duration="16.18" data-media-start="16" data-track-index="2"></video>
+      <video id="prod" class="clip" src="assets/product.mp4" muted playsinline data-start="22.32" data-duration="15.51" data-media-start="16" data-track-index="2"></video>
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{VO_DUR}" data-track-index="3" data-track-kind="captions" data-width="{W}" data-height="{H}"></div>
       <audio id="vo" src="assets/mix.wav" data-start="0" data-duration="{VO_DUR}" data-track-index="4" data-volume="1"></audio>
     </div>
