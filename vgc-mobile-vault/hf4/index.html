@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fbfbf8; }
+      #root { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #fbfbf8; overflow: hidden; }
+      #prod { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="35.44" data-width="1080" data-height="1920">
+      <div id="s1a" data-composition-id="s1a" data-composition-src="compositions/s1a.html" data-start="0" data-duration="2.32" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s1b" data-composition-id="s1b" data-composition-src="compositions/s1b.html" data-start="2.02" data-duration="1.58" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s2" data-composition-id="s2" data-composition-src="compositions/s2.html" data-start="3.3" data-duration="2.64" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s3" data-composition-id="s3" data-composition-src="compositions/s3.html" data-start="5.64" data-duration="1.6" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s4" data-composition-id="s4" data-composition-src="compositions/s4.html" data-start="6.94" data-duration="3.18" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s5" data-composition-id="s5" data-composition-src="compositions/s5.html" data-start="9.82" data-duration="2.94" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s6" data-composition-id="s6" data-composition-src="compositions/s6.html" data-start="12.46" data-duration="2.84" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s7" data-composition-id="s7" data-composition-src="compositions/s7.html" data-start="15.0" data-duration="3.16" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s8" data-composition-id="s8" data-composition-src="compositions/s8.html" data-start="17.86" data-duration="3.36" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s9" data-composition-id="s9" data-composition-src="compositions/s9.html" data-start="20.92" data-duration="1.76" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s10" data-composition-id="s10" data-composition-src="compositions/s10.html" data-start="22.38" data-duration="2.92" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s11" data-composition-id="s11" data-composition-src="compositions/s11.html" data-start="25.0" data-duration="1.7" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s12" data-composition-id="s12" data-composition-src="compositions/s12.html" data-start="26.4" data-duration="3.1" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s13" data-composition-id="s13" data-composition-src="compositions/s13.html" data-start="29.2" data-duration="1.84" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s14" data-composition-id="s14" data-composition-src="compositions/s14.html" data-start="30.74" data-duration="1.44" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s15" data-composition-id="s15" data-composition-src="compositions/s15.html" data-start="33.74" data-duration="1.7" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <video id="prod" class="clip" src="assets/product.mp4" muted playsinline data-start="31.88" data-duration="2.16" data-media-start="16" data-track-index="2"></video>
+      <div id="captions0" data-composition-id="captions0" data-composition-src="compositions/captions0.html" data-start="0" data-duration="35.44" data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+      <div id="captions1" data-composition-id="captions1" data-composition-src="compositions/captions1.html" data-start="0" data-duration="35.44" data-track-index="4" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+      <div id="captions2" data-composition-id="captions2" data-composition-src="compositions/captions2.html" data-start="0" data-duration="35.44" data-track-index="5" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+      <audio id="vo" src="assets/mix.wav" data-start="0" data-duration="35.44" data-track-index="9" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.fromTo("#prod", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(80% at 50% 50%)", duration: 0.35, ease: "power2.out" }, 31.88);
+    </script>
+  </body>
+</html>
