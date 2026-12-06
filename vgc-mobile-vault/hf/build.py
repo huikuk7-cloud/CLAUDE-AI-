@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates compositions/*.html and index.html for the VGC Mobile Vault stickman video.
 Run from this folder: python3 build.py
-Voiceover (assets/vo.wav) and product footage (assets/product.mp4) are used as supplied."""
+Voiceover (assets/mix.wav) and product footage (assets/product.mp4) are used as supplied."""
 import json, os
 
 W, H = 1080, 1920
@@ -325,7 +325,7 @@ for k in toks:
 # first word of a new sentence per transcript; capitalise names consistently
 for k in toks:
     if k["t"].lstrip("-").lower() == "natureskin":
-        k["t"] = "NatureSkin"
+        k["t"] = "NHF"
     if k["t"].lstrip("-").lower() == "acap":
         k["t"] = ("-" if k["glue"] else "") + "Acap"
 # groups of 3-4 words; break on sentence end/pause >= 0.15s/comma
@@ -402,7 +402,7 @@ INDEX = f"""<!doctype html>
 {chr(10).join(hosts)}
       <video id="prod" class="clip" src="assets/product.mp4" muted playsinline data-start="22.32" data-duration="16.18" data-media-start="16" data-track-index="2"></video>
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{VO_DUR}" data-track-index="3" data-track-kind="captions" data-width="{W}" data-height="{H}"></div>
-      <audio id="vo" src="assets/vo.wav" data-start="0" data-duration="{VO_DUR}" data-track-index="4" data-volume="1"></audio>
+      <audio id="vo" src="assets/mix.wav" data-start="0" data-duration="{VO_DUR}" data-track-index="4" data-volume="1"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {{}};
