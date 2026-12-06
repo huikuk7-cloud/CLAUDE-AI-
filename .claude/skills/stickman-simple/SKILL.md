@@ -8,6 +8,14 @@ description: "STICKMAN SIMPLE" - 9:16 explainer in HyperFrames with two hand-dra
 Reference project: `vgc-mobile-vault/hf/` (branch `claude/epic-wright-c01hw2`). `scripts/build_example.py` is the full
 generator it used: copy it, change the scene bodies (`S[...]`), names and timings. Run it from the project folder.
 
+## Projek contoh
+- `vgc-mobile-vault/hf/` (Acap & Kawan, 8 babak) dan `vgc-mobile-vault/hf2/` (kortisol + magnesium, 23 babak, 52.7 s).
+  `scripts/build_example_kortisol.py` ialah versi terbaru: 23 babak, pembantu `duo/pointR/shrug/face/capsule/appear/xmark/tick/gauge/
+  lolly/candy`, kapsyen dibahagi 3 fail, kapsyen klip produk naik ke atas (`.cg.top`) supaya tak tutup label botol.
+- Bila skrip ada ayat berulang ("kortisol tinggi"), tunjuk bahagian tubuh yang berbeza setiap kali (perut, mata, kurang tidur, mulut mengidam).
+- Jangan tanya soalan berulang: user dah beri skrip, suara dan footage, terus bina, semak, render dan hantar mp4 (draf contact sheet hanya jika diminta).
+- Sebut ejaan ikut skrip user (glisinat, enam puluh) bukan ejaan Whisper.
+
 ## Look
 - 1080x1920, 30 fps, paper `#fbfbf8` with slight grain, ink `#23211f`, 8 px round lines.
 - Wobble: SVG `feTurbulence` + `feDisplacementMap`, `seed` changed 12x/second with `tl.set` (line "boil"). Icons draw on with
