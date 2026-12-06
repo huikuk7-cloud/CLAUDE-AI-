@@ -16,6 +16,11 @@ generator it used: copy it, change the scene bodies (`S[...]`), names and timing
 - Jangan tanya soalan berulang: user dah beri skrip, suara dan footage, terus bina, semak, render dan hantar mp4 (draf contact sheet hanya jika diminta).
 - Sebut ejaan ikut skrip user (glisinat, enam puluh) bukan ejaan Whisper.
 
+- `vgc-mobile-vault/hf3/` (paha, rambut, perut, lengan berlemak + NHF, 25 babak, 62 s): `scripts/build_example_hf3.py`. Hook "macam ni" = 4 babak
+  close-up berlemak dengan kamera zoom masuk (`ZOOM[sid]=(skala,x,y)`), kemudian bahagian tubuh/ikon ikut ayat. Lukis paha dengan badan, seluar
+  pendek dan betis (paha sahaja nampak seperti punggung). Klip produk bermula bila jenama disebut, 11 s, kapsyen di atas; beberapa babak stickman
+  selepasnya sebelum CTA (beg kuning).
+
 ## Look
 - 1080x1920, 30 fps, paper `#fbfbf8` with slight grain, ink `#23211f`, 8 px round lines.
 - Wobble: SVG `feTurbulence` + `feDisplacementMap`, `seed` changed 12x/second with `tl.set` (line "boil"). Icons draw on with
