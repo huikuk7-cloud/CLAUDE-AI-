@@ -128,9 +128,15 @@ tl.fromTo("#s1-cam",{scale:1},{scale:1.07,duration:DUR,ease:"none"},0);
 wobble(tl,"s1-turb",DUR);
 
 const [Kw,Ac]=duo();pointR(Kw);face(Ac,"worry");
-init(Ac.belly,{opacity:0,scale:0.4,svgOrigin:"0 -70"});
-tl.fromTo(Ac.belly,{opacity:0,scale:0.4},{opacity:1,scale:1.35,duration:0.5,ease:"back.out(2)"},0.2);
-const ring=P("M 820 585 Q 940 600 945 710 Q 940 830 820 835 Q 700 830 695 710 Q 700 600 820 585",{stroke:"#e03131","stroke-width":9},art);prep(ring);draw(tl,ring,0.5,0.4);
+const bg=E("g",{},Ac.tilt);bg.appendChild(Ac.belly);
+[["M -48 -98 Q 0 -80 48 -98"],["M -56 -66 Q 0 -46 56 -66"],["M -52 -34 Q 0 -16 52 -34"]].forEach(d=>P(d[0],{"stroke-width":4},bg));
+E("circle",{cx:0,cy:-18,r:5,fill:"none",stroke:INK,"stroke-width":3},bg);
+gsap.set(Ac.belly,{opacity:1});init(bg,{scale:0.4,opacity:0,svgOrigin:"0 -70"});
+tl.fromTo(bg,{scale:0.4,opacity:0},{scale:1.9,opacity:1,duration:0.5,ease:"back.out(2)"},0.15);
+for(let i=0;i<5;i++)tl.to(bg,{scale:1.9+(i%2?0.07:-0.05),duration:0.07},0.7+i*0.08);
+tl.to(bg,{scale:1.9,duration:0.07},1.15);
+const ring=P("M 820 540 Q 990 560 995 710 Q 990 870 820 880 Q 650 870 645 710 Q 650 560 820 540",{stroke:"#e03131","stroke-width":9},art);prep(ring);draw(tl,ring,0.5,0.4);
+const wb=P("M 975 660 Q 1000 710 975 760 M 665 660 Q 640 710 665 760",{"stroke-width":6},art);prep(wb);draw(tl,wb,0.9,0.25);
 badge(0.2);
 const up=P("M 540 450 L 540 530 M 505 490 L 540 450 L 575 490",{stroke:"#e03131","stroke-width":11},art);prep(up);draw(tl,up,0.7,0.3);
 
