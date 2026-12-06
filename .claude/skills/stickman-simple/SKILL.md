@@ -21,6 +21,11 @@ generator it used: copy it, change the scene bodies (`S[...]`), names and timing
   pendek dan betis (paha sahaja nampak seperti punggung). Klip produk bermula bila jenama disebut, 11 s, kapsyen di atas; beberapa babak stickman
   selepasnya sebelum CTA (beg kuning).
 
+- `vgc-mobile-vault/hf4/` (lima kesan magnesium, 16 babak + klip produk, 35.4 s): `scripts/build_example_hf4_transitions.py`. Tambah **transition**
+  setiap babak (`TR[sid]` = iris, wipeL/R/Up/Down, slide, slideUp, punch, diag; babak sebelum dipanjangkan +0.3 s supaya nampak di bawah)
+  dan **zoom in / zoom out** (`ZOOM[sid]=(skala mula, skala akhir, x, y)`, selang-seli). Babak berwatak: pusat zoom di lantai (y 1000) supaya
+  kaki tak masuk kapsyen. Nombor kesan 1-5 dalam bulatan kuning, anak panah isyarat bergerak sepanjang saraf.
+
 ## Look
 - 1080x1920, 30 fps, paper `#fbfbf8` with slight grain, ink `#23211f`, 8 px round lines.
 - Wobble: SVG `feTurbulence` + `feDisplacementMap`, `seed` changed 12x/second with `tl.set` (line "boil"). Icons draw on with
