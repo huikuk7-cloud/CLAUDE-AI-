@@ -159,39 +159,55 @@ B = [0, 1.86, 3.44, 5.2, 7.14, 9.4, 10.74, 12.78, 14.44, 17.14, 19.54, 20.52, 22
      29.14, 31.38, 33.2, 35.62, 38.4, 41.1, 42.46, 44.34]
 PROD_START, VO_END = 44.34, 52.69
 
-# 1 Ini tanda kortisol tinggi -> perut
+# 1 Ini tanda kortisol tinggi -> lemak perut buncit (lipatan lemak, perut tergantung)
 add("s1", B[0], B[1], r'''
 const [Kw,Ac]=duo();pointR(Kw);face(Ac,"worry");
-init(Ac.belly,{opacity:0,scale:0.4,svgOrigin:"0 -70"});
-tl.fromTo(Ac.belly,{opacity:0,scale:0.4},{opacity:1,scale:1.35,duration:0.5,ease:"back.out(2)"},0.2);
-const ring=P("M 820 585 Q 940 600 945 710 Q 940 830 820 835 Q 700 830 695 710 Q 700 600 820 585",{stroke:"#e03131","stroke-width":9},art);prep(ring);draw(tl,ring,0.5,0.4);
+const bg=E("g",{},Ac.tilt);bg.appendChild(Ac.belly);
+[["M -48 -98 Q 0 -80 48 -98"],["M -56 -66 Q 0 -46 56 -66"],["M -52 -34 Q 0 -16 52 -34"]].forEach(d=>P(d[0],{"stroke-width":4},bg));
+E("circle",{cx:0,cy:-18,r:5,fill:"none",stroke:INK,"stroke-width":3},bg);
+gsap.set(Ac.belly,{opacity:1});init(bg,{scale:0.4,opacity:0,svgOrigin:"0 -70"});
+tl.fromTo(bg,{scale:0.4,opacity:0},{scale:1.9,opacity:1,duration:0.5,ease:"back.out(2)"},0.15);
+for(let i=0;i<5;i++)tl.to(bg,{scale:1.9+(i%2?0.07:-0.05),duration:0.07},0.7+i*0.08);
+tl.to(bg,{scale:1.9,duration:0.07},1.15);
+const ring=P("M 820 540 Q 990 560 995 710 Q 990 870 820 880 Q 650 870 645 710 Q 650 560 820 540",{stroke:"#e03131","stroke-width":9},art);prep(ring);draw(tl,ring,0.5,0.4);
+const wb=P("M 975 660 Q 1000 710 975 760 M 665 660 Q 640 710 665 760",{"stroke-width":6},art);prep(wb);draw(tl,wb,0.9,0.25);
 badge(0.2);
 const up=P("M 540 450 L 540 530 M 505 490 L 540 450 L 575 490",{stroke:"#e03131","stroke-width":11},art);prep(up);draw(tl,up,0.7,0.3);
 ''')
 
-# 2 Yang ini pun kortisol tinggi -> mata
+# 2 Yang ini pun kortisol tinggi -> dagu berlapis
 add("s2", B[1], B[2], r'''
 const Kw=Char(art,"kw",{shirt:"#cfe0ff",hair:"cap"});place(Kw,170,930,0.6);pointR(Kw,0.3);
-const g=E("g",{},art);
-const eo=P("M 150 640 Q 540 360 930 640 Q 540 920 150 640 Z",{fill:"#fff","stroke-width":12},g);
-E("circle",{cx:540,cy:640,r:150,fill:"#8ecae6",stroke:INK,"stroke-width":10},g);
-E("circle",{cx:540,cy:640,r:66,fill:INK},g);E("circle",{cx:590,cy:590,r:22,fill:"#fff"},g);
-const lid=P("M 120 640 Q 540 330 960 640 L 960 300 L 120 300 Z",{fill:"#fbfbf8","stroke-width":0,stroke:"none"},g);
-const lidl=P("M 150 640 Q 540 360 930 640",{"stroke-width":12},g);
-init(lid,{y:-18});init(lidl,{y:-18});
-init(g,{scale:0.8,svgOrigin:"540 640",x:60,y:-60});
-prep(eo);draw(tl,eo,0.05,0.4);
-for(let i=0;i<10;i++)tl.to([lid,lidl],{y:(i%2?-18:22),duration:0.05,ease:"none"},0.45+i*0.06);
-tl.to([lid,lidl],{y:-18,duration:0.08},1.1);
-const tw=P("M 120 540 L 80 510 M 110 640 L 60 640 M 120 740 L 80 770 M 1000 540 L 1040 510 M 1010 640 L 1060 640",{"stroke-width":8},art);prep(tw);draw(tl,tw,0.5,0.3);
+const head=E("circle",{cx:620,cy:640,r:190,fill:"#fff",stroke:INK,"stroke-width":10},art);
+[[560,600],[680,600]].forEach(p=>{E("ellipse",{cx:p[0],cy:p[1],rx:26,ry:30,fill:"#fff",stroke:INK,"stroke-width":6},art);E("circle",{cx:p[0]+4,cy:p[1]+4,r:10,fill:INK},art);});
+P("M 525 545 L 590 560 M 715 545 L 650 560",{"stroke-width":7},art);
+const sac1=P("M 486 775 Q 620 835 754 775 Q 805 905 620 920 Q 435 905 486 775 Z",{fill:"#fff","stroke-width":9},art);
+const sac2=P("M 505 885 Q 620 935 735 885 Q 745 990 620 990 Q 495 990 505 885 Z",{fill:"#fff","stroke-width":9},art);
+const mouth=P("M 570 700 Q 620 740 670 700",{"stroke-width":7},art);
+const f1=P("M 480 860 Q 620 905 760 860",{"stroke-width":5},art),f2=P("M 540 940 Q 620 975 700 940",{"stroke-width":5},art);
+prep([head]);draw(tl,head,0.0,0.35);
+[sac1,sac2,f1,f2].forEach(e=>tl.fromTo(e,{opacity:0},{opacity:1,duration:0.2},0.35));
+for(let i=0;i<6;i++)tl.to([sac1,sac2,f1,f2],{y:(i%2?4:10),duration:0.08},0.7+i*0.09);
+tl.to([sac1,sac2,f1,f2],{y:0,duration:0.08},1.3);
+const ring=P("M 430 880 Q 430 760 620 750 Q 810 760 810 880 Q 810 1005 620 1010 Q 430 1005 430 880",{stroke:"#e03131","stroke-width":9},art);prep(ring);draw(tl,ring,0.6,0.4);
 badge(0.2);
 ''')
 
-# 3 Ini pun ada kortisol tinggi -> kurang tidur
+# 3 Ini pun ada kortisol tinggi -> lemak belakang tengkuk (profil, bonjol di tengkuk)
 add("s3", B[2], B[3], r'''
-const [Kw,Ac]=duo({kx:200,ax:760});pointR(Kw);face(Ac,"tired");
-const moon=P("M 520 450 A 90 90 0 1 0 580 600 A 70 70 0 1 1 520 450 Z",{fill:"#ffe28a","stroke-width":9},art);prep(moon);draw(tl,moon,0.1,0.4);
-[["Z",890,520,64],["Z",925,455,88],["Z",945,385,110]].forEach((z,i)=>{const t=txt(art,z[0],z[1],z[2],z[3],"#23211f","Archivo Black");tl.fromTo(t,{opacity:0,y:20},{opacity:1,y:0,duration:0.25},0.4+i*0.25);});
+const Kw=Char(art,"kw",{shirt:"#cfe0ff",hair:"cap"});place(Kw,170,930,0.6);pointR(Kw,0.3);
+P("M 520 730 Q 560 690 640 690 Q 800 690 830 790 L 850 960 L 560 960 Q 520 850 520 730 Z",{fill:"#ffd9a8","stroke-width":9},art);
+E("circle",{cx:560,cy:540,r:100,fill:"#fff",stroke:INK,"stroke-width":9},art);
+E("circle",{cx:520,cy:520,r:9,fill:INK},art);
+P("M 463 545 L 438 566 L 463 578",{"stroke-width":7},art);P("M 492 592 Q 520 604 548 588",{"stroke-width":7},art);P("M 500 495 L 540 505",{"stroke-width":6},art);
+P("M 545 640 L 565 700",{"stroke-width":8},art);
+const hump=P("M 640 590 Q 700 550 760 600 Q 840 670 795 745 Q 720 775 640 705 Z",{fill:"#fff","stroke-width":9},art);
+const hf1=P("M 680 650 Q 730 672 782 650",{"stroke-width":5},art),hf2=P("M 668 705 Q 730 728 785 705",{"stroke-width":5},art);
+[hump,hf1,hf2].forEach(e=>tl.fromTo(e,{opacity:0,scale:0.6,svgOrigin:"720 670"},{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"},0.2));
+for(let i=0;i<6;i++)tl.to([hump,hf1,hf2],{scale:(i%2?1.04:0.97),svgOrigin:"720 670",duration:0.08},0.7+i*0.09);
+tl.to([hump,hf1,hf2],{scale:1,svgOrigin:"720 670",duration:0.08},1.3);
+const ring=P("M 610 560 Q 720 510 840 600 Q 890 700 815 790 Q 700 830 610 740 Q 570 650 610 560",{stroke:"#e03131","stroke-width":9},art);prep(ring);draw(tl,ring,0.5,0.4);
+const ar=P("M 930 540 L 860 600 M 860 600 L 880 568 M 860 600 L 894 604",{stroke:"#e03131","stroke-width":11},art);prep(ar);draw(tl,ar,0.8,0.3);
 badge(0.2);
 ''')
 
