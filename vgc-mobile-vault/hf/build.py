@@ -315,6 +315,7 @@ for i, w in enumerate(words):
     glue = w["w"].startswith("-")
     t = ("-" if glue else "") + FIX.get(t0, t0)
     toks.append({"t": t, "s": w["s"], "e": w["e"], "glue": glue, "comma": w["w"].endswith(","), "i": i})
+toks = [k for k in toks if k["t"].lstrip("-").lower() != "natureskin"]  # brand dropped from captions (reusable for other magnesium products)
 START_WORDS = {"kalau", "lepas", "kerja", "perut", "ketahuilah", "itu", "jelas", "kau", "ambil", "dia", "makin", "cepat"}
 for k in toks:
     b = k["t"].lstrip("-")
