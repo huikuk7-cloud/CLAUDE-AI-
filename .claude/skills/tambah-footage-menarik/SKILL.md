@@ -1,9 +1,9 @@
 ---
-name: broll-sync-edit
-description: "B-ROLL SYNC EDIT" - the user sends raw 9:16 talking/product footage (supplement, product review, UGC) and Claude returns an upgraded edit - transcript read from the audio, studio-cleaned voice, stock B-roll cutaways synced to each spoken line, synthesized whoosh/thud/ding SFX, no subtitles by default. Use whenever the user just sends footage and asks to improve, upgrade or "buat format video macam ni", or says "guna cara yang sama".
+name: tambah-footage-menarik
+description: "TAMBAH FOOTAGE MENARIK" - the user sends raw 9:16 talking/product footage (supplement, product review, UGC) and Claude returns an upgraded edit - transcript read from the audio, studio-cleaned voice, stock B-roll cutaways synced to each spoken line, synthesized whoosh/thud/ding SFX, no subtitles by default. Use whenever the user just sends footage and asks to improve, upgrade or "buat format video macam ni", or says "guna cara yang sama".
 ---
 
-# B-ROLL SYNC EDIT
+# TAMBAH FOOTAGE MENARIK
 
 The user films a vertical product/talking clip (usually a hand holding a bottle, VO on top). Claude turns it into a
 tighter promo: **original footage stays the base**, B-roll cutaways illustrate what is being said, audio is cleaned
