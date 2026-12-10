@@ -21,8 +21,8 @@ def cam(id,t0,t1,inner,s0=1.0,s1=1.12,ox="50% 50%",ease="power1.out",punch=1.10)
 def portrait(n,src,t0,t1,ms,s0=1.0,s1=1.15,ox="50% 50%"):
     cam(f"c{n}",t0,t1,clipv(f"v{n}",src,t0,t1,ms,1,FULL),s0,s1,ox)
 
-def wide(n,which,t0,t1,ms,rate,x0,x1,s0=1.0,s1=1.1,ox="50% 50%"):
-    bg=clipv(f"vb{n}",f"assets/{which}_bg.mp4",t0,t1,ms,rate,FULL)
+def wide(n,which,t0,t1,ms,rate,x0,x1,s0=1.0,s1=1.1,ox="50% 50%",solid=False):
+    bg=clipv(f"vb{n}",f"assets/{which}_bg.mp4",t0,t1,ms,rate,FULL) if not solid else clipd(f"sb{n}",t0,t1,"","abs","background:#060606")
     fg=(f'<div class="fgbox"><div id="p{n}" class="pan">'
         +clipv(f"vf{n}",f"assets/{which}.mp4",t0,t1,ms,rate,"position:absolute;left:0;top:0;width:2133px;height:1200px;")
         +'</div></div>')
@@ -70,7 +70,11 @@ wide(5,"L1",9.3,11.1,3.0,1,500,560,1.02,1.14)
 wide(6,"L2",11.1,12.4,3.7,1,560,540,1.05,1.22)
 wide(7,"L2",12.4,16.1,0.5,0.73,330,470,1.0,1.15)
 portrait(8,"assets/P2.mp4",16.1,18.4,3.2,1.0,1.15)
-portrait(9,"assets/P1.mp4",18.4,21.9,3.5,1.0,1.2)
+# "angkat baldi sampai sakit pinggang": stock footage (Pixabay): man carrying a bucket, then skeleton holding its back
+wide(91,"B1c",18.4,20.1,0.2,1,120,300,1.0,1.1)
+wide(92,"B2c",20.1,21.9,0.2,1,526,526,1.0,1.1,solid=True)
+els.append(clipd("pain92",20.1,21.9,'<div id="pg92" style="position:absolute;left:450px;top:1090px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,40,20,.9),rgba(255,40,20,0) 68%)"></div>',"ov"))
+js.append('tl.fromTo("#pg92",{scale:0.5,opacity:0.2},{scale:1.3,opacity:1,duration:0.2,yoyo:true,repeat:7,ease:"sine.inOut"},20.15);')
 portrait(10,"assets/P2.mp4",21.9,23.0,5.5,1.0,1.25)
 js.append('tl.fromTo("#c10",{x:-14},{x:14,duration:0.08,repeat:11,yoyo:true,ease:"sine.inOut"},21.9);')
 
@@ -209,6 +213,7 @@ for c in merged:
         m2[-1]=[m2[-1][0],c[1],m2[-1][2]+c[2]]
     else: m2.append(c)
 caps=m2
+SHOW_CAPS=False
 prev_end=0
 cap_html=[]
 for i,(s,e,words) in enumerate(caps):
@@ -219,9 +224,9 @@ for i,(s,e,words) in enumerate(caps):
     prev_end=e
     spans="".join(f'<span class="w{" k" if k else ""}">{html.escape(w)}</span> ' for w,k in words)
     cap_html.append(f'<div id="cap{i}" class="clip cap" data-start="{s:.2f}" data-duration="{e-s:.2f}"><div class="ci" id="ci{i}">{spans}</div></div>')
-    js.append(f'tl.fromTo("#ci{i}",{{scale:0.7,y:18,opacity:0}},{{scale:1,y:0,opacity:1,duration:0.14,ease:"back.out(2.4)"}},{s:.2f});')
-    js.append(f'tl.to("#ci{i}",{{opacity:0,duration:0.07}},{max(s+0.1,e-0.08):.2f});')
-els.extend(cap_html)
+    if SHOW_CAPS: js.append(f'tl.fromTo("#ci{i}",{{scale:0.7,y:18,opacity:0}},{{scale:1,y:0,opacity:1,duration:0.14,ease:"back.out(2.4)"}},{s:.2f});')
+    if SHOW_CAPS: js.append(f'tl.to("#ci{i}",{{opacity:0,duration:0.07}},{max(s+0.1,e-0.08):.2f});')
+if SHOW_CAPS: els.extend(cap_html)
 
 css=open("/tmp/claude-0/s/412158443086/scratchpad/build/style.css").read()
 doc=f'''<!doctype html>
