@@ -30,10 +30,42 @@ def wide(n,which,t0,t1,ms,rate,x0,x1,s0=1.0,s1=1.1,ox="50% 50%"):
     js.append(f'tl.fromTo("#p{n}",{{x:{-x0}}},{{x:{-x1},duration:{round(t1-t0,3)},ease:"none"}},{t0});')
 
 # ---------------- dirty-water section (the user's Flow clips) ----------------
-portrait(1,"assets/P1.mp4",0.0,2.4,0.2,1.0,1.18)
-wide(2,"L1",2.4,5.3,0.1,1,60,520,1.0,1.08)
-portrait(3,"assets/P2.mp4",5.3,7.5,0.3,1.0,1.15)
-wide(4,"L2",7.5,9.3,0.3,1,120,430,1.0,1.1)
+# ---------------- HOOK 0-9.3: cartoon fish (user's image 2) over the Flow waterfall footage ----------------
+FW,FH=1000,1105   # fish.png drawn size on the 1080 canvas
+def hookbeat(n,t0,t1,bg,bgms,x,y,s0,s1,r0,r1,ox="50% 60%",poop=False,talk=None,shake=False):
+    inner=clipv(f"vb{n}",f"assets/{bg}_bg.mp4",t0,t1,bgms,1,FULL)
+    inner+='<div class="abs" style="background:rgba(120,70,15,.22)"></div>'
+    fish=f'<div id="f{n}" class="fishw" style="left:{x}px;top:{y}px;width:{FW}px;height:{FH}px;transform-origin:{ox}">'+clipi(f"fi{n}","assets/fish.png",t0,t1,f"position:absolute;left:0;top:0;width:{FW}px;height:{FH}px")+'</div>'
+    if poop: fish+=f'<div id="pw{n}" class="fishw" style="left:640px;top:1180px;width:360px;height:455px">'+clipi(f"pi{n}","assets/poop.png",t0,t1,"position:absolute;left:0;top:0;width:360px;height:455px")+'</div>'
+    import random as _r
+    st=''
+    for k in range(6):
+        w=_r.randint(140,320); lx=_r.randint(-20,1000)
+        st+=f'<div id="st{n}_{k}" class="streak" style="left:{lx}px;width:{w}px"></div>'
+    inner+=clipd(f"stw{n}",t0,t1,st,"abs")
+    els.append(f'<div id="c{n}" class="cam">{inner}{fish}</div>')
+    d=round(t1-t0,3)
+    for k in range(6):
+        dur=round(_r.uniform(0.9,1.7),2); reps=max(0,int(d/dur))
+        js.append(f'tl.fromTo("#st{n}_{k}",{{y:-900}},{{y:1950,duration:{dur},repeat:{reps},ease:"none"}},{t0+round(_r.uniform(0,0.5),2)});')
+    js.append(f'tl.fromTo("#c{n}",{{scale:1.08}},{{scale:1.0,duration:0.35,ease:"power3.out"}},{t0});')
+    js.append(f'tl.fromTo("#f{n}",{{scale:{s0},rotation:{r0}}},{{scale:{s1},rotation:{r1},duration:{d},ease:"power1.out"}},{t0});')
+    js.append(f'tl.fromTo("#fi{n}",{{y:0}},{{y:-22,duration:0.55,ease:"sine.inOut",yoyo:true,repeat:{max(1,int(d/0.55)-1)}}},{t0});')
+    if talk:
+        for (ta,tb) in talk:
+            reps=max(1,int((tb-ta)/0.09)); 
+            js.append(f'tl.to("#fi{n}",{{scaleY:1.045,scaleX:0.985,transformOrigin:"50% 70%",duration:0.09,yoyo:true,repeat:{reps},ease:"sine.inOut"}},{ta});')
+    if shake:
+        js.append(f'tl.fromTo("#f{n}",{{x:-16}},{{x:16,duration:0.06,repeat:{int(d/0.06)-1},yoyo:true,ease:"sine.inOut"}},{t0});')
+# beat 1: fish bursts in from the waterfall (HOI, BERHENTI! BERHENTI TUANG!)
+hookbeat(1,0.0,2.4,"P1",0.2,40,560,0.25,0.95,-10,2,talk=[(0.0,0.3),(0.5,0.75),(1.1,1.95)])
+# beat 2: big angry fish, waterfall pouring (TIAP MINGGU ... AIR TERJUN)
+hookbeat(2,2.4,5.3,"P1",3.5,-40,380,1.0,1.12,6,-4,talk=[(2.4,5.2)],shake=True)
+# beat 3: face punch-in (DUA BALDI MASUK, AKU DAH PENING)
+hookbeat(3,5.3,7.5,"P2",0.3,-250,150,1.35,1.75,-8,6,ox="75% 62%",talk=[(5.3,7.4)])
+# beat 4: fish + poop in dust (TAPI AIR NI TETAP BERBAU)
+hookbeat(4,7.5,9.3,"P2",3.0,-70,330,0.8,0.9,4,-5,poop=True,talk=[(7.5,9.2)])
+js.append('tl.fromTo("#pw4",{y:300,opacity:0},{y:0,opacity:1,duration:0.4,ease:"back.out(1.7)"},7.6);')
 wide(5,"L1",9.3,11.1,3.0,1,500,560,1.02,1.14)
 wide(6,"L2",11.1,12.4,3.7,1,560,540,1.05,1.22)
 wide(7,"L2",12.4,16.1,0.5,0.73,330,470,1.0,1.15)
