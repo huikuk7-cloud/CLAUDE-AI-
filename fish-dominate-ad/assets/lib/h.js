@@ -8,8 +8,8 @@ window.H = (function () {
     slideIn(tl, sel, t, x, y, d) { tl.fromTo(sel, { x: x || 0, y: y || 0, autoAlpha: 0 }, { x: 0, y: 0, autoAlpha: 1, duration: d || 0.45, ease: EO }, t); },
     slideOut(tl, sel, t, x, y, d) { tl.to(sel, { x: x || 0, y: y || 0, autoAlpha: 0, duration: d || 0.35, ease: "power2.in" }, t); },
     // the reference's frame-opening transition: the scene is a window that grows to full frame
-    open(tl, sel, t, d, from) {
-      tl.fromTo(sel, { clipPath: from || "inset(44% 34% 44% 34% round 36px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: d || 0.5, ease: "power3.out" }, t);
+    open(tl, sel, t, d, from, to) {
+      tl.fromTo(sel, { clipPath: from || "inset(44% 34% 44% 34% round 36px)" }, { clipPath: to || "inset(0% 0% 0% 0% round 0px)", duration: d || 0.5, ease: "power3.out" }, t);
     },
     // fish "talks": squash on every spoken word, alternate tilt
     talk(tl, sel, times) {
