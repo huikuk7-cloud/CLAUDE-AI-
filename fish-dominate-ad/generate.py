@@ -1,0 +1,557 @@
+import json, re, os
+P = "/home/user/CLAUDE-AI-/fish-dominate-ad"
+O = "#14163a"          # outline
+SW = 7
+W = json.load(open(P + "/words.json")); del W[118]  # whisper heard an extra "yang"
+SCRIPT = ("Hoi, berhenti. Berhenti tuang. Tiap minggu kau curah air sampai macam air terjun. Dua baldi masuk, aku dah pening. "
+ "Tapi air ni tetap berbau. Penat betul aku tahan. Cuba tengok bawah tu. Sisa makanan dengan najis aku terperap dalam pasir. "
+ "Air baru tukar, dua hari dah keruh balik. Kau angkat baldi sampai sakit pinggang. Tapi langsung tak selesai. Letak baldi tu. "
+ "Pakai Dominate, bakteria pekat buatan makmal. Setitik untuk 100 liter. Seminggu sekali je. Dia duduk dalam pasir, makan habis semua kotoran tu. "
+ "Hah, nampak tak? Ammonia turun, nitrat turun, air jernih tahan lama. Tak payah kerap salin air lagi. Warna merah aku naik balik, kau pun boleh rehat. "
+ "Huh, harga aku bukan murah macam kacang. Bil air kau pun berjalan. Benda ni setitik untuk 100 liter seminggu. Sebotol tahan lama. Memang jimat. "
+ "Tekan bakul kuning. Jangan tunggu lama.").split()
+print("script tokens", len(SCRIPT), "whisper", len(W))
+assert len(SCRIPT) == len(W)
+WORDS = [(SCRIPT[i], W[i][1], W[i][2]) for i in range(len(W))]
+DUR = 54.0
+
+# ---------- props (each returns a positioned inline <svg>) ----------
+def svg(id, x, y, w, h, vb, inner, cls="clip-no"):
+    return (f'<svg id="{id}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;overflow:visible" '
+            f'viewBox="{vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">{inner}</svg>')
+
+def st(sw=SW): return f'stroke="{O}" stroke-width="{sw}"'
+
+def bucket(id, x, y, w, color="#8fd3ff"):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<path d="M30 60 L170 60 L152 175 Q150 186 140 186 L60 186 Q50 186 48 175 Z" fill="{color}" {st()}/>'
+      f'<path d="M38 100 L162 100" stroke="#4aa3e8" stroke-width="12"/>'
+      f'<ellipse cx="100" cy="60" rx="70" ry="13" fill="#d9f2ff" {st()}/>'
+      f'<path d="M34 62 Q100 -34 166 62" {st()} />')
+
+def poop(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<path d="M100 22 Q124 24 120 52 Q154 54 152 86 Q188 92 186 134 Q184 180 100 180 Q16 180 14 134 Q12 92 48 86 Q46 54 80 52 Q76 24 100 22Z" fill="#8b5a2b" {st()}/>'
+      f'<path d="M62 100 Q80 90 92 100" stroke="#b07a42" stroke-width="9"/>'
+      f'<circle cx="74" cy="128" r="14" fill="#fff" {st(5)}/><circle cx="126" cy="128" r="14" fill="#fff" {st(5)}/>'
+      f'<circle cx="77" cy="130" r="7" fill="{O}"/><circle cx="123" cy="130" r="7" fill="{O}"/>'
+      f'<path d="M80 154 Q100 170 120 154" {st(5)}/>')
+
+def pellets(id, x, y, w):
+    dots = [(40,100,"#e8a33d"),(90,70,"#7cc24a"),(140,110,"#e8a33d"),(70,150,"#d9622b"),(120,160,"#7cc24a"),(160,60,"#d9622b"),(30,40,"#7cc24a")]
+    inner = "".join(f'<circle cx="{a}" cy="{b}" r="20" fill="{c}" {st(5)}/>' for a,b,c in dots)
+    return svg(id, x, y, w, w, "0 0 200 200", inner)
+
+def stink(id, x, y, w, color="#7fd13b"):
+    p = "".join(f'<path d="M{20+i*55} 180 q-20 -30 0 -60 q20 -30 0 -60 q-14 -20 0 -40" stroke="{color}" stroke-width="12"/>' for i in range(3))
+    return svg(id, x, y, w, w, "0 0 200 200", p)
+
+def stopsign(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<polygon points="62,8 138,8 192,62 192,138 138,192 62,192 8,138 8,62" fill="#e53935" {st(8)}/>'
+      f'<polygon points="70,24 130,24 176,70 176,130 130,176 70,176 24,130 24,70" fill="none" stroke="#fff" stroke-width="6"/>'
+      f'<text x="100" y="118" text-anchor="middle" font-family="Archivo Black" font-size="52" fill="#fff" stroke="{O}" stroke-width="2">STOP</text>')
+
+def spiral(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      '<path d="M100 100 m0 0 q8 -8 16 0 q10 14 -4 26 q-22 14 -40 -6 q-18 -30 10 -52 q38 -22 66 10 q26 44 -14 78" stroke="#ffd54f" stroke-width="12"/>')
+
+def sweat(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M100 20 Q150 100 140 140 Q130 186 100 186 Q70 186 60 140 Q50 100 100 20Z" fill="#8fd3ff" {st(6)}/><path d="M80 130 Q82 150 96 156" stroke="#fff" stroke-width="8"/>')
+
+def bottle(id, x, y, w):
+    h = w * 1.5
+    return svg(id, x, y, w, h, "0 0 200 300",
+      f'<path d="M92 4 Q100 -10 108 4 L112 40 L88 40 Z" fill="#222" {st(5)}/>'
+      f'<rect x="76" y="40" width="48" height="26" rx="6" fill="#ffd21f" {st(6)}/>'
+      f'<path d="M62 72 Q62 66 76 66 L124 66 Q138 66 138 72 L172 120 L172 270 Q172 292 150 292 L50 292 Q28 292 28 270 L28 120 Z" fill="#2e9e4f" {st(7)}/>'
+      f'<rect x="38" y="150" width="124" height="110" rx="10" fill="#fff8dc" {st(5)}/>'
+      f'<text x="100" y="188" text-anchor="middle" font-family="Archivo Black" font-size="21" fill="{O}">DOMINATE</text>'
+      f'<text x="100" y="212" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="12" fill="#2e7d32">BAKTERIA PEKAT</text>'
+      f'<circle cx="74" cy="238" r="8" fill="#7cc24a"/><circle cx="100" cy="242" r="8" fill="#7cc24a"/><circle cx="126" cy="238" r="8" fill="#7cc24a"/>'
+      f'<path d="M50 90 L50 130" stroke="#8ef2ac" stroke-width="9"/>')
+
+def drop(id, x, y, w, color="#7fe0ff"):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M100 16 Q158 100 148 134 Q140 184 100 184 Q60 184 52 134 Q42 100 100 16Z" fill="{color}" {st(7)}/><path d="M78 130 Q80 156 98 162" stroke="#fff" stroke-width="9"/>')
+
+def bacteria(id, x, y, w, color="#7cc24a"):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<rect x="20" y="52" width="160" height="96" rx="48" fill="{color}" {st()}/>'
+      f'<circle cx="74" cy="96" r="13" fill="#fff" {st(5)}/><circle cx="126" cy="96" r="13" fill="#fff" {st(5)}/>'
+      f'<circle cx="77" cy="98" r="6" fill="{O}"/><circle cx="123" cy="98" r="6" fill="{O}"/>'
+      f'<path d="M78 120 Q100 142 122 120 Z" fill="#7a1f2e" {st(5)}/>'
+      f'<path d="M50 52 L38 28 M150 52 L162 28" {st(6)}/>')
+
+def calendar(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<rect x="20" y="30" width="160" height="150" rx="16" fill="#fff" {st()}/>'
+      f'<path d="M20 46 Q20 30 36 30 L164 30 Q180 30 180 46 L180 78 L20 78 Z" fill="#e53935" {st()}/>'
+      f'<path d="M64 14 L64 44 M136 14 L136 44" {st(9)}/>'
+      f'<text x="100" y="150" text-anchor="middle" font-family="Archivo Black" font-size="62" fill="{O}">1×</text>'
+      f'<text x="100" y="68" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="24" fill="#fff">MINGGU</text>')
+
+def person(id, x, y, w):
+    def limb(d, c): return f'<path d="{d}" stroke="{O}" stroke-width="22"/><path d="{d}" stroke="{c}" stroke-width="10"/>'
+    return svg(id, x, y, w, w, "0 0 200 220",
+      limb("M120 120 L108 196", "#ffd54f") + limb("M120 120 L156 196", "#ffd54f") +
+      limb("M82 74 L126 122", "#ffd54f") + limb("M96 96 L66 150", "#f2b88c") +
+      f'<circle cx="68" cy="52" r="24" fill="#f2b88c" {st(6)}/><path d="M56 56 Q66 64 78 54" {st(5)}/>'
+      f'<g transform="translate(18 138) scale(.42)"><path d="M30 60 L170 60 L152 175 Q150 186 140 186 L60 186 Q50 186 48 175 Z" fill="#8fd3ff" {st(14)}/><path d="M34 62 Q100 -34 166 62" {st(14)}/></g>'
+      f'<path d="M150 70 L136 90 L152 92 L138 114" stroke="#e53935" stroke-width="9"/><path d="M170 96 L186 88 M172 112 L190 114" stroke="#e53935" stroke-width="8"/>')
+
+def xmark(id, x, y, w, color="#e53935"):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M30 30 L170 170 M170 30 L30 170" stroke="{O}" stroke-width="40"/><path d="M30 30 L170 170 M170 30 L30 170" stroke="{color}" stroke-width="26"/>')
+
+def sparkle(id, x, y, w, color="#fff3a0"):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M100 8 Q108 92 192 100 Q108 108 100 192 Q92 108 8 100 Q92 92 100 8Z" fill="{color}" {st(6)}/>')
+
+def peanut(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<ellipse cx="68" cy="116" rx="50" ry="44" stroke="{O}" stroke-width="16" fill="{O}"/><ellipse cx="132" cy="84" rx="54" ry="44" stroke="{O}" stroke-width="16" fill="{O}" transform="rotate(-24 132 84)"/>'
+      f'<ellipse cx="68" cy="116" rx="50" ry="44" fill="#e0b46a"/><ellipse cx="132" cy="84" rx="54" ry="44" fill="#e0b46a" transform="rotate(-24 132 84)"/>'
+      f'<path d="M96 78 Q108 100 96 130" stroke="#b98a3e" stroke-width="7"/>'
+      f'<circle cx="56" cy="108" r="4" fill="#b98a3e"/><circle cx="78" cy="132" r="4" fill="#b98a3e"/><circle cx="130" cy="72" r="4" fill="#b98a3e"/><circle cx="152" cy="94" r="4" fill="#b98a3e"/>')
+
+def coin(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<circle cx="100" cy="100" r="82" fill="#ffd21f" {st()}/><circle cx="100" cy="100" r="60" fill="none" stroke="#e0a800" stroke-width="8"/><text x="100" y="118" text-anchor="middle" font-family="Archivo Black" font-size="48" fill="#b57e00">RM</text>')
+
+def bill(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<path d="M40 14 L160 14 L160 186 L140 174 L120 186 L100 174 L80 186 L60 174 L40 186 Z" fill="#fff" {st()}/>'
+      f'<text x="100" y="52" text-anchor="middle" font-family="Archivo Black" font-size="22" fill="{O}">BIL AIR</text>'
+      f'<path d="M58 70 L142 70 M58 94 L142 94 M58 118 L110 118" stroke="#9aa3c7" stroke-width="8"/>'
+      f'<path d="M64 160 L100 130 L120 148 L146 120" stroke="#e53935" stroke-width="11"/><path d="M130 118 L148 118 L148 136" stroke="#e53935" stroke-width="11"/>')
+
+def mug(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<path d="M34 70 L150 70 L142 160 Q140 176 124 176 L60 176 Q44 176 42 160 Z" fill="#fff" {st()}/>'
+      f'<path d="M150 90 Q184 90 180 120 Q176 146 144 144" {st(9)}/>'
+      f'<path d="M62 20 q-14 14 0 28 M92 14 q-14 14 0 28 M122 20 q-14 14 0 28" stroke="#cfd6ff" stroke-width="9"/>')
+
+def basket(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200",
+      f'<path d="M50 80 Q100 -10 150 80" {st(10)}/>'
+      f'<path d="M14 80 L186 80 L164 176 Q161 186 150 186 L50 186 Q39 186 36 176 Z" fill="#ffd21f" {st(8)}/>'
+      f'<path d="M70 96 L76 176 M100 96 L100 176 M130 96 L124 176 M24 122 L176 122 M30 150 L170 150" stroke="#c99a00" stroke-width="7"/>')
+
+def arrow_down(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M70 10 L130 10 L130 90 L170 90 L100 190 L30 90 L70 90 Z" fill="#fff" {st(8)}/>')
+
+def chip(id, text, x, y, w, size=64, fg="#14163a", bg="#ffd21f", rot=0):
+    return (f'<div id="{id}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px">'
+            f'<div style="text-align:center;font-family:\'Archivo Black\';font-size:{size}px;line-height:1.05;color:{fg};background:{bg};'
+            f'border:8px solid {O};border-radius:22px;padding:12px 10px 6px;white-space:nowrap;box-shadow:10px 10px 0 {O};rotate:{rot}deg">{text}</div></div>')
+
+def stat(id, big, small, x, y, w, bg="#ffd21f", fg="#14163a", bigsize=96, smallsize=30, rot=0):
+    return (f'<div id="{id}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px"><div style="text-align:center;background:{bg};color:{fg};border:8px solid {O};'
+            f'border-radius:26px;padding:8px 14px 12px;box-shadow:10px 10px 0 {O};rotate:{rot}deg;white-space:nowrap">'
+            f'<div style="font-family:\'Archivo Black\';font-size:{bigsize}px;line-height:1.0">{big}</div>'
+            f'<div style="font-family:Poppins;font-weight:800;font-size:{smallsize}px;line-height:1.1;letter-spacing:.02em">{small}</div></div></div>')
+
+def tick(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<circle cx="100" cy="100" r="86" fill="#2fbf5b" {st()}/><path d="M56 104 L90 136 L146 70" stroke="#fff" stroke-width="22"/>')
+
+def arrow_right(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M10 70 L110 70 L110 30 L190 100 L110 170 L110 130 L10 130 Z" fill="#ffd21f" {st(8)}/>')
+
+def arrow_dn_green(id, x, y, w):
+    return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M70 10 L130 10 L130 90 L170 90 L100 190 L30 90 L70 90 Z" fill="#2fbf5b" {st(8)}/>')
+
+def fish(id, x=310, y=800, w=460, flip=False):
+    h = int(w * 485 / 594)
+    return f'<img id="{id}" src="assets/fish.png" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;{"scale:-1 1;" if flip else ""}" />'
+
+# ---------- scene scaffold ----------
+DECOR = ('<div style="position:absolute;left:0;right:0;top:1290px;bottom:0;background:linear-gradient(rgba(0,0,0,0),rgba(6,10,40,.45))"></div>'
+  '<svg style="position:absolute;left:0;top:1560px;width:1080px;height:360px;overflow:visible" viewBox="0 0 1080 360" fill="none" stroke-linejoin="round" stroke-linecap="round">'
+  '<path d="M0 120 Q90 70 190 110 Q300 160 400 100 Q520 40 640 110 Q760 170 880 100 Q980 60 1080 110 L1080 360 L0 360Z" fill="#d8b377" stroke="#14163a" stroke-width="8"/>'
+  '<path d="M60 150 q8 -10 18 0 M300 190 q8 -10 18 0 M560 160 q8 -10 18 0 M820 200 q8 -10 18 0 M980 150 q8 -10 18 0" stroke="#b58f55" stroke-width="7"/>'
+  '<circle cx="220" cy="240" r="16" fill="#c79f62" stroke="#14163a" stroke-width="5"/><circle cx="700" cy="260" r="20" fill="#c79f62" stroke="#14163a" stroke-width="5"/><circle cx="470" cy="290" r="14" fill="#c79f62" stroke="#14163a" stroke-width="5"/>'
+  '<path d="M80 130 Q50 60 90 0 Q120 -50 90 -110" stroke="#14163a" stroke-width="30"/><path d="M80 130 Q50 60 90 0 Q120 -50 90 -110" stroke="#46c26b" stroke-width="16"/>'
+  '<path d="M130 120 Q160 50 130 -20" stroke="#14163a" stroke-width="30"/><path d="M130 120 Q160 50 130 -20" stroke="#2fa55a" stroke-width="16"/>'
+  '<path d="M980 120 Q1010 40 970 -30 Q950 -80 975 -130" stroke="#14163a" stroke-width="30"/><path d="M980 120 Q1010 40 970 -30 Q950 -80 975 -130" stroke="#46c26b" stroke-width="16"/>'
+  '</svg>'
+  '<svg style="position:absolute;left:0;top:1300px;width:1080px;height:300px" viewBox="0 0 1080 300" fill="none">'
+  '<circle cx="200" cy="260" r="16" stroke="#cfeeff" stroke-width="6"/><circle cx="250" cy="200" r="10" stroke="#cfeeff" stroke-width="5"/><circle cx="860" cy="240" r="18" stroke="#cfeeff" stroke-width="6"/><circle cx="800" cy="150" r="10" stroke="#cfeeff" stroke-width="5"/><circle cx="540" cy="270" r="12" stroke="#cfeeff" stroke-width="5"/></svg>')
+
+def words_in(a, b):
+    return [round(s, 2) for _, s, e in WORDS if a - 0.02 <= s < b]
+
+def scene(n, a, b, bg, body_html, js, opener=0.5, from_clip=None, origin="540px 930px", overlap=0.45):
+    # scene n shows [a, b + overlap); local time = t - a
+    L = lambda t: round(t - a, 3)
+    dur = round(b - a + overlap, 3)
+    talk = [L(t) for t in words_in(a, b)]
+    html = f'''<template id="s{n}-template">
+  <style>
+    #root {{ position:absolute; inset:0; }}
+    #s{n}-win {{ position:absolute; inset:0; overflow:hidden; background:{bg}; }}
+    #s{n}-cam {{ position:absolute; inset:0; transform-origin:{origin}; }}
+  </style>
+  <div id="root" data-composition-id="s{n}" data-width="1080" data-height="1920" data-duration="{dur}">
+    <div id="s{n}-win">
+      <div id="s{n}-bgx" style="position:absolute;inset:0;background:{bg}"></div>
+      {DECOR.replace("@N@", str(n))}
+      <div id="s{n}-cam">
+{body_html}
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {{
+      const tl = gsap.timeline({{ paused: true }});
+      const L = (t) => +(t - {a}).toFixed(3);
+      {"H.open(tl, '#s%d-win', 0, %s, %s);" % (n, opener, json.dumps(from_clip)) if opener else ""}
+      H.talk(tl, "#s{n}-fish", {json.dumps(talk)});
+{js}
+      window.__timelines["s{n}"] = tl;
+    }})();
+  </script>
+</template>
+'''
+    open(f"{P}/compositions/s{n}.html", "w").write(html)
+    return (n, a, dur)
+
+NAVY = "#2a3a8c"; MURK = "#5b5a2a"; CLEAN = "#1f7fa8"; WARM = "#3a2a8c"
+scenes = []
+
+# ===== S1 hook: slit -> window opens; STOP + bucket pouring waterfall =====
+body = (stopsign("s1-stop", 90, 330, 300) + bucket("s1-bucket", 560, 300, 330) +
+  svg("s1-fall", 470, 470, 330, 300, "0 0 330 300",
+      "".join(f'<path d="M{40+i*55} 0 L{40+i*55} 300" stroke="#9fe3ff" stroke-width="{26-i%3*5}" stroke-dasharray="70 40" />' for i in range(5))) +
+  svg("s1-splash", 360, 650, 360, 120, "0 0 360 120", '<path d="M20 110 Q60 20 100 110 M120 110 Q170 -10 220 110 M240 110 Q290 30 340 110" stroke="#cfeeff" stroke-width="14"/>') +
+  fish("s1-fish") +
+  chip("s1-k1", "BERHENTI TUANG!", 90, 620, 900, 80, "#fff", "#e53935", -3) +
+  chip("s1-k2", "MACAM AIR TERJUN", 140, 340, 800, 58, "#14163a", "#9fe3ff", 2))
+js = '''
+      H.pop(tl, "#s1-stop", L(0.5)); H.hide(tl, "#s1-stop", L(2.1));
+      H.fade(tl, "#s1-k1", L(2.2), 0.2); tl.fromTo("#s1-k1", {autoAlpha:0, scale:.4}, {autoAlpha:1, scale:1, duration:.3, ease:"back.out(2.4)", transformOrigin:"50% 50%"}, L(1.05));
+      tl.fromTo("#s1-bucket", {y:-260, rotation:0, autoAlpha:0}, {y:0, autoAlpha:1, duration:.5, ease:"power3.out"}, L(1.3));
+      tl.to("#s1-bucket", {rotation:-38, duration:.4, ease:"power2.inOut", transformOrigin:"20% 60%"}, L(1.7));
+      tl.fromTo("#s1-fall", {autoAlpha:0, scaleY:0}, {autoAlpha:1, scaleY:1, duration:.3, ease:"power2.out", transformOrigin:"50% 0%"}, L(1.8));
+      tl.fromTo("#s1-fall path", {strokeDashoffset:0}, {strokeDashoffset:-220, duration:2.8, ease:"none", stagger:.05}, L(1.8));
+      tl.fromTo("#s1-splash", {autoAlpha:0, scale:.3}, {autoAlpha:1, scale:1, duration:.3, ease:"back.out(2)", transformOrigin:"50% 100%"}, L(2.0));
+      tl.fromTo("#s1-k2", {autoAlpha:0, scale:.4}, {autoAlpha:1, scale:1, duration:.32, ease:"back.out(2.4)", transformOrigin:"50% 50%"}, L(4.3));
+      tl.fromTo("#s1-cam", {scale:1}, {scale:1.14, duration:.25, ease:"power2.out"}, L(1.0));
+      tl.to("#s1-cam", {scale:1, duration:.6, ease:"power2.inOut"}, L(1.9));
+      tl.to("#s1-cam", {scale:1.12, duration:2.4, ease:"power1.inOut"}, L(2.4));
+'''
+scenes.append(scene(1, 0.0, 5.2, NAVY, body, js, opener=0, ))  # opener handled in-file (slit hold)
+# patch S1: custom slit hold then grow (reference motif)
+t = open(f"{P}/compositions/s1.html").read()
+t = t.replace("const L = (t) => +(t - 0.0).toFixed(3);",
+ "const L = (t) => +(t - 0).toFixed(3);\n      tl.fromTo('#s1-win', {clipPath:'inset(46% 16% 46% 16% round 18px)'}, {clipPath:'inset(46% 16% 46% 16% round 18px)', duration:1.0, ease:'none'}, 0);\n      tl.to('#s1-win', {clipPath:'inset(0% 0% 0% 0% round 0px)', duration:1.25, ease:'power3.inOut'}, 1.0);")
+open(f"{P}/compositions/s1.html", "w").write(t)
+
+# ===== S2 two buckets, dizzy, stink, tired =====
+body = (bucket("s2-b1", 70, 380, 270) + bucket("s2-b2", 260, 350, 300, "#ffb74d") +
+  stat("s2-k1", "2×", "BALDI / MINGGU", 600, 350, 390, "#ffd21f", "#14163a", 120, 30, 3) +
+  stink("s2-st1", 130, 420, 260) + stink("s2-st2", 700, 430, 260) +
+  chip("s2-k2", "BERBAU", 340, 360, 400, 80, "#14163a", "#7fd13b", -3) +
+  spiral("s2-sp1", 330, 560, 150) + spiral("s2-sp2", 600, 560, 150) +
+  fish("s2-fish") + sweat("s2-sw", 720, 700, 110) +
+  chip("s2-k3", "PENAT...", 300, 330, 480, 80, "#fff", "#5a4fcf", 2))
+js = '''
+      tl.fromTo("#s2-b1", {x:-400, autoAlpha:0}, {x:0, autoAlpha:1, duration:.4, ease:"power3.out"}, L(5.3));
+      tl.fromTo("#s2-b2", {x:400, autoAlpha:0}, {x:0, autoAlpha:1, duration:.4, ease:"power3.out"}, L(5.6));
+      H.pop(tl, "#s2-k1", L(5.6));
+      H.hide(tl, "#s2-b1", L(6.6)); H.hide(tl, "#s2-b2", L(6.6)); H.hide(tl, "#s2-k1", L(6.6));
+      H.pop(tl, "#s2-sp1", L(6.76)); H.pop(tl, "#s2-sp2", L(6.9));
+      tl.fromTo("#s2-sp1", {rotation:0}, {rotation:720, duration:.9, ease:"none", transformOrigin:"50% 50%"}, L(6.76));
+      tl.fromTo("#s2-sp2", {rotation:0}, {rotation:-720, duration:.9, ease:"none", transformOrigin:"50% 50%"}, L(6.9));
+      H.hide(tl, "#s2-sp1", L(7.5)); H.hide(tl, "#s2-sp2", L(7.5));
+      tl.to("#s2-fish", {rotation:6, duration:.12, yoyo:true, repeat:5, ease:"sine.inOut", transformOrigin:"50% 80%"}, L(6.8));
+      tl.to("#s2-bgx", {backgroundColor:"@MURK@", duration:.8, ease:"power1.inOut"}, L(7.5));
+      tl.fromTo("#s2-st1", {y:60, autoAlpha:0}, {y:-30, autoAlpha:1, duration:.7, ease:"power2.out"}, L(8.52));
+      tl.fromTo("#s2-st2", {y:60, autoAlpha:0}, {y:-30, autoAlpha:1, duration:.7, ease:"power2.out"}, L(8.6));
+      H.pop(tl, "#s2-k2", L(8.5)); H.hide(tl, "#s2-k2", L(9.5)); H.hide(tl, "#s2-st1", L(9.5)); H.hide(tl, "#s2-st2", L(9.5));
+      H.pop(tl, "#s2-k3", L(9.3));
+      tl.to("#s2-fish", {y:34, rotation:-7, duration:.6, ease:"power2.out"}, L(9.5));
+      H.pop(tl, "#s2-sw", L(10.0)); tl.to("#s2-sw", {y:60, duration:.9, ease:"power1.in"}, L(10.1));
+      tl.fromTo("#s2-cam", {scale:1}, {scale:1.22, duration:.5, ease:"power2.out"}, L(6.6));
+      tl.to("#s2-cam", {scale:1, duration:.6, ease:"power2.inOut"}, L(7.7));
+      tl.to("#s2-cam", {scale:1.1, duration:1.4, ease:"power1.inOut"}, L(9.3));
+'''.replace('@MURK@', MURK)
+scenes.append(scene(2, 5.2, 11.0, NAVY, body, js))
+
+# ===== S3 zoom-out reveal: sand cross-section with food + poop =====
+sand = ('<div id="s3-panel" style="position:absolute;left:70px;top:560px;width:940px;height:600px;border:9px solid #14163a;border-radius:28px;overflow:hidden;background:#3b78c9">'
+        '<div style="position:absolute;left:0;right:0;top:0;height:200px;background:#4b8fe0"></div>'
+        '<div id="s3-sand" style="position:absolute;left:0;right:0;bottom:0;height:300px;background:#d8b377;border-top:8px solid #14163a"></div></div>')
+body = (sand + fish("s3-fish", 600, 250, 380) + pellets("s3-food", 100, 880, 250) + poop("s3-poop", 730, 880, 250) +
+  stink("s3-st", 760, 620, 200) +
+  chip("s3-l1", "SISA MAKANAN", 90, 620, 520, 52, "#14163a", "#ffd21f", -3) +
+  chip("s3-l2", "NAJIS", 700, 620, 280, 56, "#fff", "#8b5a2b", 3) +
+  chip("s3-l3", "PASIR", 400, 940, 280, 52, "#14163a", "#f0c986", 0))
+js = '''
+      tl.fromTo("#s3-cam", {scale:2.4}, {scale:1, duration:1.5, ease:"power3.inOut"}, L(11.04));
+      tl.fromTo("#s3-panel", {autoAlpha:0, y:80}, {autoAlpha:1, y:0, duration:.6, ease:"power3.out"}, L(11.5));
+      H.pop(tl, "#s3-food", L(12.36)); H.pop(tl, "#s3-l1", L(12.4));
+      tl.fromTo("#s3-food", {y:-120}, {y:0, duration:.5, ease:"bounce.out"}, L(12.36));
+      H.hide(tl, "#s3-l1", L(13.5));
+      H.pop(tl, "#s3-poop", L(13.68)); H.pop(tl, "#s3-l2", L(13.7));
+      tl.fromTo("#s3-poop", {y:-160}, {y:0, duration:.55, ease:"bounce.out"}, L(13.68));
+      tl.fromTo("#s3-st", {y:40, autoAlpha:0}, {y:-20, autoAlpha:1, duration:.7}, L(14.3));
+      H.hide(tl, "#s3-l2", L(14.9));
+      H.pop(tl, "#s3-l3", L(15.36));
+      tl.fromTo("#s3-sand", {backgroundColor:"#d8b377"}, {backgroundColor:"#f0c986", duration:.3, yoyo:true, repeat:3}, L(15.36));
+'''
+scenes.append(scene(3, 11.0, 16.0, MURK, body, js, origin="790px 440px"))
+
+# ===== S4 water gets cloudy in 2 days + sore back =====
+tank = ('<div id="s4-tank" style="position:absolute;left:150px;top:320px;width:780px;height:300px;border:9px solid #14163a;border-radius:24px;overflow:hidden;background:#9fe3ff">'
+        '<div id="s4-water" style="position:absolute;inset:0;background:#3fb7e8"></div>'
+        '<div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:#d8b377;border-top:7px solid #14163a"></div></div>')
+body = (tank + chip("s4-k1", "AIR BARU", 300, 640, 480, 60, "#14163a", "#9fe3ff", -2) +
+  stat("s4-k2", "2 HARI", "DAH KERUH BALIK", 250, 630, 580, "#8a6b2b", "#fff", 70, 28, 2) +
+  person("s4-pr", 280, 270, 440) + chip("s4-k3", "SAKIT PINGGANG", 150, 650, 780, 60, "#fff", "#e53935", -2) +
+  xmark("s4-x", 680, 330, 240) + chip("s4-k4", "TAK SELESAI", 280, 650, 520, 64, "#fff", "#e53935", 3) +
+  fish("s4-fish"))
+js = '''
+      tl.fromTo("#s4-tank", {y:-120, autoAlpha:0}, {y:0, autoAlpha:1, duration:.5, ease:"power3.out"}, L(16.05));
+      H.pop(tl, "#s4-k1", L(16.3)); H.hide(tl, "#s4-k1", L(17.0));
+      H.pop(tl, "#s4-k2", L(17.06));
+      tl.to("#s4-water", {backgroundColor:"#7a6a2a", duration:.9, ease:"power1.in"}, L(17.1));
+      tl.to("#s4-tank", {x:6, duration:.06, yoyo:true, repeat:5}, L(17.7));
+      tl.to("#s4-tank", {x:-900, autoAlpha:0, duration:.45, ease:"power3.in"}, L(18.25)); H.hide(tl, "#s4-k2", L(18.25));
+      tl.fromTo("#s4-pr", {x:900, autoAlpha:0}, {x:0, autoAlpha:1, duration:.5, ease:"power3.out"}, L(18.4));
+      tl.to("#s4-pr", {rotation:-4, duration:.25, yoyo:true, repeat:3, transformOrigin:"50% 100%"}, L(18.9));
+      H.pop(tl, "#s4-k3", L(19.26));
+      H.hide(tl, "#s4-k3", L(20.05));
+      H.pop(tl, "#s4-x", L(20.3)); H.pop(tl, "#s4-k4", L(20.5));
+      tl.fromTo("#s4-cam", {scale:1}, {scale:1.12, duration:.5, ease:"power2.out"}, L(17.5));
+      tl.to("#s4-cam", {scale:1, duration:.6, ease:"power2.inOut"}, L(18.4));
+      tl.to("#s4-cam", {scale:1.16, duration:1.4, ease:"power1.in"}, L(20.1));
+'''
+scenes.append(scene(4, 16.0, 21.8, NAVY, body, js))
+
+# ===== S5 put bucket away -> Dominate bottle, one drop per 100L, weekly =====
+body = (bucket("s5-bk", 380, 330, 320) + xmark("s5-x", 420, 370, 240) +
+  bottle("s5-bt", 100, 300, 230) +
+  drop("s5-dr", 175, 690, 80) +
+  bacteria("s5-ba1", 380, 470, 130) + bacteria("s5-ba2", 560, 420, 120, "#9be25a") + bacteria("s5-ba3", 470, 600, 110) +
+  chip("s5-k1", "BAKTERIA PEKAT", 370, 330, 560, 44, "#14163a", "#7fd13b", 3) +
+  stat("s5-k2", "100 L", "CUKUP SETITIK SAHAJA", 360, 320, 600, "#ffd21f", "#14163a", 84, 28, -2) +
+  calendar("s5-cal", 700, 520, 250) +
+  fish("s5-fish") + chip("s5-k0", "PAKAI DOMINATE", 360, 380, 620, 48, "#14163a", "#ffd21f", -2))
+js = '''
+      tl.fromTo("#s5-bk", {y:-240, autoAlpha:0}, {y:0, autoAlpha:1, duration:.4, ease:"bounce.out"}, L(21.9));
+      H.pop(tl, "#s5-x", L(22.3));
+      tl.to("#s5-bk", {x:900, rotation:240, autoAlpha:0, duration:.5, ease:"power2.in"}, L(22.6));
+      tl.to("#s5-x", {x:900, autoAlpha:0, duration:.5, ease:"power2.in"}, L(22.6));
+      H.pop(tl, "#s5-k0", L(23.0)); H.hide(tl, "#s5-k0", L(24.0));
+      tl.fromTo("#s5-bt", {y:500, autoAlpha:0}, {y:0, autoAlpha:1, duration:.55, ease:"back.out(1.8)"}, L(23.05));
+      tl.to("#s5-bt", {rotation:-6, duration:.35, yoyo:true, repeat:1, transformOrigin:"50% 100%"}, L(23.7));
+      H.pop(tl, "#s5-ba1", L(24.1)); H.pop(tl, "#s5-ba2", L(24.5)); H.pop(tl, "#s5-ba3", L(24.9));
+      tl.to("#s5-ba1", {y:-24, duration:.4, yoyo:true, repeat:3, ease:"sine.inOut"}, L(24.5));
+      tl.to("#s5-ba2", {y:-24, duration:.4, yoyo:true, repeat:3, ease:"sine.inOut"}, L(24.7));
+      tl.to("#s5-ba3", {y:-24, duration:.4, yoyo:true, repeat:3, ease:"sine.inOut"}, L(24.9));
+      H.pop(tl, "#s5-k1", L(25.0));
+      H.hide(tl, "#s5-k1", L(26.0)); H.hide(tl, "#s5-ba1", L(26.0)); H.hide(tl, "#s5-ba2", L(26.0)); H.hide(tl, "#s5-ba3", L(26.0));
+      tl.to("#s5-bt", {rotation:180, duration:.35, ease:"power2.inOut", transformOrigin:"50% 50%"}, L(25.85));
+      tl.fromTo("#s5-dr", {y:-30, autoAlpha:0}, {y:70, autoAlpha:1, duration:.6, ease:"power2.in"}, L(26.12));
+      H.hide(tl, "#s5-dr", L(26.8), .15);
+      tl.to("#s5-bt", {rotation:0, duration:.35, ease:"power2.inOut", transformOrigin:"50% 50%"}, L(26.9));
+      H.pop(tl, "#s5-k2", L(26.86));
+      H.pop(tl, "#s5-cal", L(27.84));
+      tl.to("#s5-cal", {rotation:6, duration:.2, yoyo:true, repeat:3, transformOrigin:"50% 50%"}, L(28.0));
+      tl.fromTo("#s5-cam", {scale:1}, {scale:1.15, duration:.5, ease:"power2.out"}, L(23.0));
+      tl.to("#s5-cam", {scale:1, duration:.6, ease:"power2.inOut"}, L(24.4));
+      tl.to("#s5-cam", {scale:1.12, duration:.6, ease:"power2.out"}, L(26.86));
+      tl.to("#s5-cam", {scale:1, duration:.6, ease:"power2.inOut"}, L(28.0));
+'''
+scenes.append(scene(5, 21.8, 28.4, "#233a9c", body, js))
+
+# ===== S6 zoom into sand: bacteria eat the waste =====
+sand6 = ('<div id="s6-panel" style="position:absolute;left:70px;top:490px;width:940px;height:330px;border:9px solid #14163a;border-radius:28px;overflow:hidden;background:#3b78c9">'
+         '<div id="s6-sand" style="position:absolute;left:0;right:0;bottom:0;height:220px;background:#d8b377;border-top:8px solid #14163a"></div></div>')
+body = (sand6 + pellets("s6-food", 110, 590, 190) + poop("s6-poop", 400, 560, 200) + poop("s6-poop2", 700, 600, 170) +
+  bacteria("s6-b1", 230, 620, 150) + bacteria("s6-b2", 520, 640, 150, "#9be25a") + bacteria("s6-b3", 780, 650, 130) +
+  sparkle("s6-sp1", 230, 520, 100) + sparkle("s6-sp2", 620, 520, 110) + sparkle("s6-sp3", 820, 540, 90) +
+  poop("s6-n1", 110, 320, 110) + arrow_right("s6-a1", 330, 345, 70) + bacteria("s6-n2", 470, 315, 130) + arrow_right("s6-a2", 690, 345, 70) + sparkle("s6-n3", 830, 320, 120, "#9fe3ff") +
+  '<div id="s6-lb" style="position:absolute;left:60px;top:430px;width:960px;display:flex;justify-content:space-around;font-family:Archivo Black;font-size:30px;color:#fff;-webkit-text-stroke:2px #14163a"><span>KOTORAN</span><span>BAKTERIA</span><span>BERSIH</span></div>' +
+  fish("s6-fish"))
+js = '''
+      tl.fromTo("#s6-cam", {scale:1}, {scale:1.12, duration:3.4, ease:"power1.inOut"}, L(28.4));
+      tl.fromTo("#s6-panel", {autoAlpha:0, y:60}, {autoAlpha:1, y:0, duration:.4, ease:"power3.out"}, L(28.45));
+      H.pop(tl, "#s6-food", L(28.5)); H.pop(tl, "#s6-poop", L(28.55)); H.pop(tl, "#s6-poop2", L(28.6));
+      tl.fromTo("#s6-b1", {y:-300, autoAlpha:0}, {y:0, autoAlpha:1, duration:.5, ease:"bounce.out"}, L(29.12));
+      tl.fromTo("#s6-b2", {y:-300, autoAlpha:0}, {y:0, autoAlpha:1, duration:.5, ease:"bounce.out"}, L(29.3));
+      tl.fromTo("#s6-b3", {y:-300, autoAlpha:0}, {y:0, autoAlpha:1, duration:.5, ease:"bounce.out"}, L(29.45));
+      H.pop(tl, "#s6-n1", L(29.0)); H.pop(tl, "#s6-lb", L(29.0)); H.pop(tl, "#s6-a1", L(29.6)); H.pop(tl, "#s6-n2", L(29.9)); H.pop(tl, "#s6-a2", L(30.6)); H.pop(tl, "#s6-n3", L(31.0));
+      tl.to("#s6-b1", {x:150, duration:.5, ease:"power2.inOut"}, L(30.08));
+      tl.to("#s6-b2", {x:-80, duration:.5, ease:"power2.inOut"}, L(30.2));
+      [["#s6-b1",30.08],["#s6-b2",30.2],["#s6-b3",30.4]].forEach(([s,t])=>tl.to(s,{scaleX:1.18,scaleY:.86,duration:.14,yoyo:true,repeat:7,transformOrigin:"50% 100%"},L(t)+.4));
+      tl.to("#s6-poop", {scale:.1, autoAlpha:0, duration:1.0, ease:"power2.in", transformOrigin:"50% 100%"}, L(30.4));
+      tl.to("#s6-poop2", {scale:.1, autoAlpha:0, duration:1.0, ease:"power2.in", transformOrigin:"50% 100%"}, L(30.9));
+      tl.to("#s6-food", {scale:.1, autoAlpha:0, duration:.9, ease:"power2.in", transformOrigin:"50% 100%"}, L(30.6));
+      H.pop(tl, "#s6-sp1", L(31.7)); H.pop(tl, "#s6-sp2", L(31.8)); H.pop(tl, "#s6-sp3", L(31.9));
+'''
+scenes.append(scene(6, 28.4, 32.1, NAVY, body, js, origin="540px 600px"))
+
+# ===== S7 gauges fall, water turns clear, no more water changes =====
+def gauge(id, x, label, color):
+    return (f'<div style="position:absolute;left:{x}px;top:400px;width:180px;height:320px;border:9px solid {O};border-radius:24px;background:#0f1a4d;overflow:hidden">'
+            f'<div id="{id}" style="position:absolute;left:0;right:0;bottom:0;height:92%;background:{color}"></div></div>'
+            f'<div style="position:absolute;left:{x-40}px;top:735px;width:260px;text-align:center;font-family:\'Archivo Black\';font-size:30px;color:#fff;-webkit-text-stroke:2px {O};">{label}</div>')
+tank7 = ('<div id="s7-tank" style="position:absolute;left:520px;top:400px;width:480px;height:320px;border:9px solid #14163a;border-radius:24px;overflow:hidden;background:#9fe3ff">'
+         '<div id="s7-water" style="position:absolute;inset:0;background:#7a6a2a"></div>'
+         '<div style="position:absolute;left:0;right:0;bottom:0;height:56px;background:#d8b377;border-top:7px solid #14163a"></div></div>')
+body = ('<div id="s7-gg" style="position:absolute;inset:0">' + gauge("s7-g1", 110, "AMMONIA", "#ef5350") + gauge("s7-g2", 320, "NITRAT", "#ffa726") + tank7 +
+  arrow_dn_green("s7-ar1", 155, 300, 90) + arrow_dn_green("s7-ar2", 365, 300, 90) + sparkle("s7-sp1", 540, 420, 110) + sparkle("s7-sp2", 880, 470, 90) + sparkle("s7-sp3", 760, 580, 100) + '</div>' +
+  chip("s7-k1", "AIR JERNIH TAHAN LAMA", 90, 325, 900, 46, "#14163a", "#9fe3ff", -2) +
+  bucket("s7-bk", 380, 340, 320) + xmark("s7-x", 420, 380, 240) +
+  chip("s7-k2", "TAK PAYAH SALIN AIR", 120, 660, 840, 52, "#fff", "#e53935", 2) +
+  fish("s7-fish"))
+js = '''
+      tl.fromTo("#s7-g1", {height:"92%"}, {height:"12%", duration:1.0, ease:"power2.inOut"}, L(33.52));
+      tl.fromTo("#s7-g2", {height:"92%"}, {height:"14%", duration:1.0, ease:"power2.inOut"}, L(34.62));
+      tl.to("#s7-water", {backgroundColor:"#3fb7e8", duration:1.4, ease:"power1.inOut"}, L(35.68));
+      H.pop(tl, "#s7-ar1", L(34.3)); H.pop(tl, "#s7-ar2", L(35.3)); H.pop(tl, "#s7-sp1", L(36.0)); H.pop(tl, "#s7-sp2", L(36.15)); H.pop(tl, "#s7-sp3", L(36.3));
+      H.pop(tl, "#s7-k1", L(36.4)); H.fade(tl, "#s7-k1", L(37.0), .15);
+      tl.to("#s7-ar1", {autoAlpha:0, duration:.2}, L(36.4)); tl.to("#s7-ar2", {autoAlpha:0, duration:.2}, L(36.4));
+      tl.to("#s7-gg", {autoAlpha:0, scale:.8, duration:.25, ease:"power2.in", transformOrigin:"50% 40%"}, L(37.0));
+      tl.fromTo("#s7-bk", {y:-200, autoAlpha:0}, {y:0, autoAlpha:1, duration:.4, ease:"bounce.out"}, L(37.15));
+      H.pop(tl, "#s7-x", L(37.5)); H.pop(tl, "#s7-k2", L(37.62));
+      tl.fromTo("#s7-cam", {scale:1}, {scale:1.14, duration:.4, ease:"power2.out"}, L(32.2));
+      tl.to("#s7-cam", {scale:1, duration:.8, ease:"power2.inOut"}, L(33.4));
+      tl.to("#s7-cam", {scale:1.12, duration:.5, ease:"power2.out"}, L(37.1));
+'''
+scenes.append(scene(7, 32.1, 38.8, NAVY, body, js))
+
+# ===== S8 colour comes back, rest, peanut price, water bill =====
+body = ('<div id="s8-glow" style="position:absolute;left:190px;top:700px;width:700px;height:620px;border-radius:50%;background:radial-gradient(circle,#ff9a3c 0%,rgba(255,154,60,0) 70%)"></div>' +
+  fish("s8-fish") + sparkle("s8-sp1", 230, 700, 110, "#ffe082") + sparkle("s8-sp2", 760, 690, 120, "#ffe082") + sparkle("s8-sp3", 640, 960, 90, "#ffe082") +
+  chip("s8-k1", "MERAH NAIK BALIK!", 100, 330, 880, 62, "#fff", "#e53935", -2) +
+  mug("s8-mug", 700, 360, 250) + chip("s8-k2", "BOLEH REHAT", 120, 400, 520, 60, "#14163a", "#9be25a", 2) +
+  peanut("s8-pn", 330, 330, 320) + xmark("s8-x", 400, 390, 200) + chip("s8-k3", "BUKAN MURAH", 250, 640, 580, 56, "#14163a", "#ffd21f", -2) +
+  bill("s8-bill", 340, 320, 360) + drop("s8-d1", 720, 400, 90) + chip("s8-k4", "BIL AIR NAIK", 260, 670, 560, 56, "#fff", "#e53935", 2))
+js = '''
+      tl.fromTo("#s8-glow", {autoAlpha:0, scale:.3}, {autoAlpha:1, scale:1, duration:.6, ease:"power2.out", transformOrigin:"50% 50%"}, L(38.82));
+      tl.to("#s8-glow", {scale:1.12, duration:.5, yoyo:true, repeat:5, ease:"sine.inOut"}, L(39.5));
+      H.pop(tl, "#s8-k1", L(39.0)); H.pop(tl, "#s8-sp1", L(39.2)); H.pop(tl, "#s8-sp2", L(39.4)); H.pop(tl, "#s8-sp3", L(39.7));
+      tl.to("#s8-fish", {scale:1.08, duration:.4, ease:"back.out(2)", transformOrigin:"50% 90%"}, L(39.2));
+      H.hide(tl, "#s8-k1", L(40.4));
+      H.pop(tl, "#s8-mug", L(40.58)); H.pop(tl, "#s8-k2", L(40.9));
+      H.hide(tl, "#s8-mug", L(41.6)); H.hide(tl, "#s8-k2", L(41.6));
+      tl.fromTo("#s8-pn", {x:-500, autoAlpha:0}, {x:0, autoAlpha:1, duration:.4, ease:"power3.out"}, L(42.5));
+      H.pop(tl, "#s8-x", L(43.28)); H.pop(tl, "#s8-k3", L(42.9));
+      H.hide(tl, "#s8-pn", L(44.15)); H.hide(tl, "#s8-x", L(44.15)); H.hide(tl, "#s8-k3", L(44.15));
+      H.pop(tl, "#s8-bill", L(44.28)); H.pop(tl, "#s8-k4", L(44.8));
+      tl.fromTo("#s8-d1", {y:-40, autoAlpha:0}, {y:150, autoAlpha:1, duration:.6, ease:"power2.in", repeat:3}, L(44.9));
+      tl.fromTo("#s8-cam", {scale:1}, {scale:1.15, duration:.4, ease:"power2.out"}, L(38.82));
+      tl.to("#s8-cam", {scale:1, duration:.7, ease:"power2.inOut"}, L(40.4));
+      tl.to("#s8-cam", {scale:1.1, duration:2.6, ease:"power1.inOut"}, L(42.5));
+'''
+scenes.append(scene(8, 38.8, 45.8, "#2b3c9e", body, js))
+
+# ===== S9 one drop per week, one bottle lasts, save money, tap the yellow basket =====
+body = (bottle("s9-bt", 120, 310, 250) + drop("s9-dr", 208, 700, 80) + calendar("s9-cal", 600, 360, 240) +
+  chip("s9-k1", "1 TITIK / 100 L / MINGGU", 90, 640, 900, 44, "#14163a", "#ffd21f", -2) +
+  coin("s9-c1", 600, 320, 170) + coin("s9-c2", 760, 360, 160) + coin("s9-c3", 680, 450, 150) +
+  chip("s9-k2", "SEBOTOL TAHAN LAMA", 410, 330, 600, 40, "#fff", "#2e9e4f", 2) +
+  '<div id="s9-ck" style="position:absolute;left:400px;top:440px;width:600px;font-family:Poppins;font-weight:800;font-size:34px;color:#fff;line-height:1.1">'
+  + "".join(f'<div id="s9-ck{i}" style="position:absolute;left:0;top:{i*72}px;white-space:nowrap;padding-left:76px;-webkit-text-stroke:6px #14163a;paint-order:stroke fill">{t}</div>' for i,t in enumerate(["Setitik / 100 L","Seminggu sekali","Tak payah salin air","Air jernih tahan lama"])) + '</div>' +
+  "".join(tick(f"s9-t{i}", 400, 430+i*72, 62) for i in range(4)) +
+  chip("s9-k3", "JIMAT!", 590, 640, 400, 90, "#14163a", "#ffd21f", 4) +
+  basket("s9-bs", 360, 390, 360) +
+  chip("s9-k4", "TEKAN BAKUL KUNING", 90, 320, 900, 58, "#14163a", "#ffd21f", -2) +
+  fish("s9-fish"))
+js = '''
+      tl.fromTo("#s9-bt", {y:400, autoAlpha:0}, {y:0, autoAlpha:1, duration:.5, ease:"back.out(1.8)"}, L(45.9));
+      tl.fromTo("#s9-cal", {scale:0, autoAlpha:0}, {scale:1, autoAlpha:1, duration:.4, ease:"back.out(2)", transformOrigin:"50% 50%"}, L(46.2));
+      tl.to("#s9-bt", {rotation:180, duration:.3, ease:"power2.inOut", transformOrigin:"50% 50%"}, L(46.2));
+      tl.fromTo("#s9-dr", {y:-30, autoAlpha:0}, {y:60, autoAlpha:1, duration:.6, ease:"power2.in"}, L(46.5)); H.hide(tl, "#s9-dr", L(47.1), .15);
+      tl.to("#s9-bt", {rotation:360, duration:.3, ease:"power2.inOut", transformOrigin:"50% 50%"}, L(47.1));
+      H.pop(tl, "#s9-k1", L(47.3)); H.hide(tl, "#s9-k1", L(48.8));
+      H.hide(tl, "#s9-cal", L(48.8));
+      H.pop(tl, "#s9-k2", L(48.96)); tl.fromTo("#s9-ck", {autoAlpha:1}, {autoAlpha:1, duration:.01}, L(48.9)); tl.to("#s9-bt", {scale:1.12, duration:.4, yoyo:true, repeat:1, transformOrigin:"50% 100%"}, L(49.5));
+      H.hide(tl, "#s9-k2", L(50.7));
+      [49.1,49.6,50.1,50.6].forEach((t,i)=>{ H.pop(tl, "#s9-t"+i, L(t)); tl.fromTo("#s9-ck"+i, {autoAlpha:0, x:-30}, {autoAlpha:1, x:0, duration:.3, ease:"power3.out"}, L(t)); H.hide(tl, "#s9-t"+i, L(50.8)); tl.to("#s9-ck"+i, {autoAlpha:0, duration:.2}, L(50.8)); });
+      H.pop(tl, "#s9-c1", L(50.3)); H.pop(tl, "#s9-c2", L(50.5)); H.pop(tl, "#s9-c3", L(50.7)); H.pop(tl, "#s9-k3", L(50.86));
+      ["#s9-bt","#s9-c1","#s9-c2","#s9-c3","#s9-k3"].forEach(s=>tl.to(s,{autoAlpha:0,scale:.7,duration:.25,transformOrigin:"50% 50%"},L(51.6)));
+      tl.fromTo("#s9-bs", {y:-300, autoAlpha:0}, {y:0, autoAlpha:1, duration:.55, ease:"bounce.out"}, L(51.76));
+      tl.to("#s9-bs", {y:-24, duration:.32, yoyo:true, repeat:5, ease:"sine.inOut"}, L(52.4));
+      H.pop(tl, "#s9-k4", L(52.0));
+      tl.fromTo("#s9-cam", {scale:1}, {scale:1.12, duration:.4, ease:"power2.out"}, L(46.4));
+      tl.to("#s9-cam", {scale:1, duration:.6, ease:"power2.inOut"}, L(47.4));
+      tl.to("#s9-cam", {scale:1.1, duration:.5, ease:"power2.out"}, L(51.76));
+      tl.to("#s9-cam", {scale:1.0, duration:.5, ease:"power2.inOut"}, L(53.0));
+'''
+scenes.append(scene(9, 45.8, 54.0, NAVY, body, js, overlap=0))
+
+# ---------- captions composition ----------
+ph = []
+cur = []
+for w, s, e in WORDS:
+    cur.append((w, s, e))
+    if re.search(r"[.,!?]$", w) or len(cur) >= 4 or sum(len(x[0]) + 1 for x in cur) >= 17:
+        ph.append(cur); cur = []
+if cur: ph.append(cur)
+cap_html = ""; cap_js = ""
+for i, g in enumerate(ph):
+    a = g[0][1]; b = (ph[i + 1][0][1] if i + 1 < len(ph) else DUR)
+    b = min(b, g[-1][2] + 0.6)
+    spans = " ".join(f'<span id="c{i}w{j}" class="cw">{w}</span>' for j, (w, s, e) in enumerate(g))
+    cap_html += f'<div id="c{i}" class="cg">{spans}</div>\n'
+    cap_js += f'tl.set("#c{i}", {{autoAlpha:1}}, {a:.2f}); tl.set("#c{i}", {{autoAlpha:0}}, {b:.2f});\n'
+    for j, (w, s, e) in enumerate(g):
+        cap_js += f'tl.fromTo("#c{i}w{j}", {{color:"#ffffff", scale:1}}, {{color:"#ffd21f", scale:1.12, duration:.08, ease:"power2.out", transformOrigin:"50% 80%"}}, {s:.2f});\n'
+        nxt = g[j + 1][1] if j + 1 < len(g) else b
+        cap_js += f'tl.to("#c{i}w{j}", {{color:"#ffffff", scale:1, duration:.1}}, {max(nxt, s + .15):.2f});\n'
+chap = [("MASALAH",0,11.0),("PUNCA",11.0,21.8),("PENYELESAIAN",21.8,32.1),("HASIL",32.1,45.8),("JIMAT",45.8,54.0)]
+BAR_HTML = '<div id="pg" style="position:absolute;left:70px;top:262px;width:940px;height:12px;display:flex;gap:8px">' + "".join(f'<div style="flex:{e-b};height:12px;border-radius:8px;background:rgba(255,255,255,.28);border:3px solid #14163a;overflow:hidden"><i id="pgf{k}" style="display:block;height:100%;width:100%;background:#ffd21f"></i></div>' for k,(n,b,e) in enumerate(chap)) + '</div>\n'
+for k,(n,b,e) in enumerate(chap):
+    cap_js += f'tl.fromTo("#pgf{k}", {{scaleX:0}}, {{scaleX:1, duration:{e-b-0.05}, ease:"none", transformOrigin:"0% 50%"}}, {b});\n'
+cap = f'''<template id="caps-template">
+  <style>
+    #root {{ position:absolute; inset:0; }}
+    .cg {{ position:absolute; left:60px; width:960px; top:1176px; text-align:center; opacity:0; visibility:hidden; font-family:'Poppins'; font-weight:800; font-size:58px; line-height:1.05; white-space:pre; }}
+    .cw {{ display:inline-block; margin:0 .1em; color:#fff; -webkit-text-stroke:10px #14163a; paint-order:stroke fill; text-shadow:0 6px 0 #14163a; }}
+  </style>
+  <div id="root" data-composition-id="caps" data-width="1080" data-height="1920" data-duration="{DUR}">
+{BAR_HTML}{cap_html}  </div>
+  <script>
+    (function () {{
+      const tl = gsap.timeline({{ paused: true }});
+{cap_js}      window.__timelines["caps"] = tl;
+    }})();
+  </script>
+</template>
+'''
+open(P + "/compositions/caps.html", "w").write(cap)
+
+# ---------- index ----------
+hosts = ""
+for n, a, dur in scenes:
+    hosts += (f'      <div id="s{n}" class="scene" data-composition-id="s{n}" data-composition-src="compositions/s{n}.html" '
+              f'data-start="{a}" data-duration="{dur}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:{n}"></div>\n')
+index = f'''<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Ikan — Dominate 9:16</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/h.js"></script>
+    <style>
+      * {{ margin:0; padding:0; box-sizing:border-box; }}
+      html, body {{ width:1080px; height:1920px; overflow:hidden; background:#2a3a8c; }}
+      #main {{ position:relative; width:1080px; height:1920px; }}
+      .scene {{ position:absolute; inset:0; }}
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="{DUR}" data-width="1080" data-height="1920" data-fps="30">
+{hosts}      <div id="caps" class="scene" data-composition-id="caps" data-composition-src="compositions/caps.html" data-start="0" data-duration="{DUR}" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:50"></div>
+      <audio id="voice" src="assets/audio/voice.wav" data-start="0" data-duration="53.92" data-track-index="3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {{}};
+      window.__timelines["main"] = gsap.timeline({{ paused: true }});
+    </script>
+  </body>
+</html>
+'''
+open(P + "/index.html", "w").write(index)
+print("ok", [(n, a, d) for n, a, d in scenes], len(ph), "caption phrases")
