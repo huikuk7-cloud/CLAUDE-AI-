@@ -1,4 +1,4 @@
-import json, re, os
+import json, re, os, math
 P = "/home/user/CLAUDE-AI-/fish-dominate-ad"
 O = "#14163a"          # outline
 SW = 7
@@ -157,9 +157,94 @@ def arrow_right(id, x, y, w):
 def arrow_dn_green(id, x, y, w):
     return svg(id, x, y, w, w, "0 0 200 200", f'<path d="M70 10 L130 10 L130 90 L170 90 L100 190 L30 90 L70 90 Z" fill="#2fbf5b" {st(8)}/>')
 
+
+YEL = "#feba0c"; INK = "#111"
+def _spiral(cx, cy, r, turns=2.4):
+    pts = []
+    n = 40
+    for k in range(n + 1):
+        th = turns * 2 * math.pi * k / n
+        rr = r * k / n
+        pts.append(f"{cx + rr * math.cos(th):.1f},{cy + rr * math.sin(th):.1f}")
+    return '<polyline points="' + " ".join(pts) + f'" stroke="{INK}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+
+def _patches():
+    return (f'<ellipse cx="87" cy="157" rx="27" ry="15" fill="{YEL}"/><ellipse cx="226" cy="175" rx="27" ry="17" fill="{YEL}"/>'
+            f'<ellipse cx="120" cy="327" rx="57" ry="43" fill="{YEL}"/>')
+def _blush(c="#ff5a4a"):
+    return f'<ellipse cx="33" cy="285" rx="20" ry="15" fill="{c}" opacity=".9"/><ellipse cx="221" cy="322" rx="26" ry="16" fill="{c}" opacity=".9"/>'
+def _lids(kind):
+    if kind == "angry":
+        return (f'<polygon points="30,150 115,150 115,226 30,185" fill="{YEL}"/><polygon points="158,150 262,150 262,198 158,232" fill="{YEL}"/>'
+                f'<path d="M28 184 L113 227 M156 233 L262 196" stroke="{INK}" stroke-width="13" stroke-linecap="round"/>')
+    if kind == "sad":
+        return (f'<polygon points="30,150 115,150 115,190 30,222" fill="{YEL}"/><polygon points="158,150 262,150 262,246 158,214" fill="{YEL}"/>'
+                f'<path d="M28 222 L112 190 M156 214 L262 246" stroke="{INK}" stroke-width="11" stroke-linecap="round"/>'
+                f'<path d="M42 176 L102 150 M166 172 L240 196" stroke="{INK}" stroke-width="9" stroke-linecap="round"/>')
+    if kind == "tired":
+        return (f'<polygon points="30,150 115,150 115,236 30,236" fill="{YEL}"/><polygon points="158,150 262,150 262,258 158,258" fill="{YEL}"/>'
+                f'<path d="M28 236 L113 236 M156 258 L262 258" stroke="{INK}" stroke-width="11" stroke-linecap="round"/>'
+                f'<path d="M44 292 Q70 300 98 292 M178 316 Q208 326 238 316" stroke="#c98a00" stroke-width="6" fill="none" stroke-linecap="round"/>')
+def face_groups(id):
+    g = {}
+    g["shout"] = (_patches() + _blush() + _lids("angry") +
+        f'<ellipse cx="120" cy="333" rx="42" ry="35" fill="#6b0f1a" stroke="{INK}" stroke-width="9"/>'
+        f'<path d="M86 313 L154 313 L148 327 L92 327 Z" fill="#fff"/><ellipse cx="120" cy="352" rx="24" ry="12" fill="#f06a82"/>')
+    g["angry"] = (_patches() + _blush() + _lids("angry") +
+        f'<path d="M88 348 Q120 310 152 348" stroke="{INK}" stroke-width="10" fill="none" stroke-linecap="round"/>'
+        f'<path d="M104 332 L110 342 L118 330 L126 342 L134 332" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round"/>')
+    g["tired"] = (_patches() + _lids("tired") +
+        f'<path d="M92 342 Q106 332 120 342 T148 342" stroke="{INK}" stroke-width="8" fill="none" stroke-linecap="round"/>')
+    g["sad"] = (_patches() + _lids("sad") +
+        f'<path d="M92 350 Q122 316 152 350" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/>')
+    g["cry"] = (_patches() + _lids("sad") +
+        f'<path d="M88 352 Q120 312 152 352" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/>'
+        f'<path id="{id}-t1" d="M62 282 Q74 304 62 318 Q50 304 62 282Z" fill="#7fe0ff" stroke="{INK}" stroke-width="4"/>'
+        f'<path id="{id}-t2" d="M204 306 Q216 328 204 342 Q192 328 204 306Z" fill="#7fe0ff" stroke="{INK}" stroke-width="4"/>')
+    g["dizzy"] = (_patches() +
+        f'<ellipse cx="70" cy="236" rx="36" ry="46" fill="#fff" stroke="{INK}" stroke-width="7"/><ellipse cx="207" cy="256" rx="42" ry="50" fill="#fff" stroke="{INK}" stroke-width="7"/>'
+        + _spiral(70, 236, 26) + _spiral(207, 256, 32) +
+        f'<ellipse cx="120" cy="338" rx="15" ry="20" fill="#6b0f1a" stroke="{INK}" stroke-width="7"/>')
+    return g
+
 def fish(id, x=310, y=800, w=460, flip=False):
     h = int(w * 485 / 594)
-    return f'<img id="{id}" src="assets/fish.png" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;{"scale:-1 1;" if flip else ""}" />'
+    groups = "".join(f'<g id="{id}-e-{k}" style="opacity:0;visibility:hidden">{v}</g>' for k, v in face_groups(id).items())
+    mask = "-webkit-mask-image:url(assets/fish.png);mask-image:url(assets/fish.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;"
+    mark = (f'<svg id="{id}-mk" viewBox="0 0 594 485" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;opacity:0;visibility:hidden" fill="none" stroke-linecap="round">'
+            f'<g transform="translate(250 30) scale(1.3)"><path d="M0 20 Q22 20 22 0 M44 0 Q44 22 66 22 M66 44 Q44 44 44 66 M22 66 Q22 44 0 44" stroke="#e53935" stroke-width="11"/></g></svg>')
+    return (f'<div id="{id}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px">'
+            f'<img src="assets/fish.png" style="position:absolute;left:0;top:0;width:100%;height:100%" />'
+            f'<svg viewBox="0 0 594 485" style="position:absolute;left:0;top:0;width:100%;height:100%;{mask}" fill="none" stroke-linejoin="round">{groups}</svg>'
+            f'{mark}</div>')
+
+# expression schedule (absolute seconds); happy = original face
+EXPR = [(0.0, "shout"), (2.3, "angry"), (6.7, "dizzy"), (7.5, "angry"), (9.1, "tired"), (11.0, "sad"), (18.3, "cry"),
+        (20.1, "angry"), (23.0, "happy"), (41.7, "angry"), (44.2, "sad"), (45.8, "happy")]
+EXN = ["shout", "angry", "dizzy", "tired", "sad", "cry"]
+def expr_js(n, a, end):
+    cur = "happy"
+    for t, e in EXPR:
+        if t <= a + 1e-6: cur = e
+    out = []
+    def setx(t, name):
+        for e in EXN:
+            out.append(f'tl.set("#s{n}-fish-e-{e}", {{autoAlpha:{1 if e == name else 0}}}, {max(t,0):.2f});')
+        out.append(f'tl.set("#s{n}-fish-mk", {{autoAlpha:{1 if name in ("angry","shout") else 0}}}, {max(t,0):.2f});')
+        if name in ("angry", "shout"):
+            out.append(f'tl.fromTo("#s{n}-fish-mk", {{scale:.4, transformOrigin:"60% 20%"}}, {{scale:1, duration:.25, ease:"back.out(3)", transformOrigin:"60% 20%"}}, {max(t,0):.2f});')
+    setx(0, cur)
+    for t, e in EXPR:
+        if a + 1e-6 < t < end: setx(round(t - a, 2), e)
+    # tears fall while crying
+    for t, e in EXPR:
+        pass
+    if any(e == "cry" and a - 1 < t < end for t, e in EXPR) or cur == "cry":
+        st_ = max(0, round(18.3 - a, 2)); en = min(round(end - a, 2), round(20.1 - a, 2))
+        if en > st_:
+            for k in ("t1", "t2"):
+                out.append(f'tl.fromTo("#s{n}-fish-{k}", {{y:0, autoAlpha:1}}, {{y:46, autoAlpha:0, duration:.7, ease:"power1.in", repeat:{max(0,int((en-st_)/0.8))}, repeatDelay:.1}}, {st_});')
+    return "\n      ".join(out)
 
 # ---------- scene scaffold ----------
 DECOR = ('<div style="position:absolute;left:0;right:0;top:1290px;bottom:0;background:linear-gradient(rgba(0,0,0,0),rgba(6,10,40,.45))"></div>'
@@ -203,6 +288,7 @@ def scene(n, a, b, bg, body_html, js, opener=0.5, from_clip=None, origin="540px 
       const L = (t) => +(t - {a}).toFixed(3);
       {"H.open(tl, '#s%d-win', 0, %s, %s);" % (n, opener, json.dumps(from_clip)) if opener else ""}
       H.talk(tl, "#s{n}-fish", {json.dumps(talk)});
+      {expr_js(n, a, a + dur)}
 {js}
       window.__timelines["s{n}"] = tl;
     }})();
