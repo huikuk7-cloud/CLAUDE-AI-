@@ -495,22 +495,16 @@ for i, g in enumerate(ph):
     spans = " ".join(f'<span id="c{i}w{j}" class="cw">{w}</span>' for j, (w, s, e) in enumerate(g))
     cap_html += f'<div id="c{i}" class="cg">{spans}</div>\n'
     cap_js += f'tl.set("#c{i}", {{autoAlpha:1}}, {a:.2f}); tl.set("#c{i}", {{autoAlpha:0}}, {b:.2f});\n'
-    for j, (w, s, e) in enumerate(g):
-        cap_js += f'tl.fromTo("#c{i}w{j}", {{color:"#ffffff", scale:1}}, {{color:"#ffd21f", scale:1.12, duration:.08, ease:"power2.out", transformOrigin:"50% 80%"}}, {s:.2f});\n'
-        nxt = g[j + 1][1] if j + 1 < len(g) else b
-        cap_js += f'tl.to("#c{i}w{j}", {{color:"#ffffff", scale:1, duration:.1}}, {max(nxt, s + .15):.2f});\n'
 chap = [("MASALAH",0,11.0),("PUNCA",11.0,21.8),("PENYELESAIAN",21.8,32.1),("HASIL",32.1,45.8),("JIMAT",45.8,54.0)]
 BAR_HTML = '<div id="pg" style="position:absolute;left:70px;top:262px;width:940px;height:12px;display:flex;gap:8px">' + "".join(f'<div style="flex:{e-b};height:12px;border-radius:8px;background:rgba(255,255,255,.28);border:3px solid #14163a;overflow:hidden"><i id="pgf{k}" style="display:block;height:100%;width:100%;background:#ffd21f"></i></div>' for k,(n,b,e) in enumerate(chap)) + '</div>\n'
-for k,(n,b,e) in enumerate(chap):
-    cap_js += f'tl.fromTo("#pgf{k}", {{scaleX:0}}, {{scaleX:1, duration:{e-b-0.05}, ease:"none", transformOrigin:"0% 50%"}}, {b});\n'
 cap = f'''<template id="caps-template">
   <style>
     #root {{ position:absolute; inset:0; }}
-    .cg {{ position:absolute; left:60px; width:960px; top:1176px; text-align:center; opacity:0; visibility:hidden; font-family:'Poppins'; font-weight:800; font-size:58px; line-height:1.05; white-space:pre; }}
-    .cw {{ display:inline-block; margin:0 .1em; color:#fff; -webkit-text-stroke:10px #14163a; paint-order:stroke fill; text-shadow:0 6px 0 #14163a; }}
+    .cg {{ position:absolute; left:60px; width:960px; top:1436px; text-align:center; opacity:0; visibility:hidden; font-family:'Poppins'; font-weight:600; font-size:50px; line-height:1.15; white-space:pre; }}
+    .cw {{ display:inline-block; margin:0 .1em; color:#fff; -webkit-text-stroke:6px #000; paint-order:stroke fill; text-shadow:0 2px 6px rgba(0,0,0,.6); }}
   </style>
   <div id="root" data-composition-id="caps" data-width="1080" data-height="1920" data-duration="{DUR}">
-{BAR_HTML}{cap_html}  </div>
+{cap_html}  </div>
   <script>
     (function () {{
       const tl = gsap.timeline({{ paused: true }});
@@ -544,7 +538,7 @@ index = f'''<!doctype html>
   <body>
     <div id="main" data-composition-id="main" data-start="0" data-duration="{DUR}" data-width="1080" data-height="1920" data-fps="30">
 {hosts}      <div id="caps" class="scene" data-composition-id="caps" data-composition-src="compositions/caps.html" data-start="0" data-duration="{DUR}" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:50"></div>
-      <audio id="voice" src="assets/audio/voice.wav" data-start="0" data-duration="53.92" data-track-index="3"></audio>
+      <audio id="voice" src="assets/audio/voice_tiktok.wav" data-start="0" data-duration="53.92" data-track-index="3"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {{}};
