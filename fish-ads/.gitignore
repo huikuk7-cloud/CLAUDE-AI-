@@ -1,0 +1,7 @@
+_snap*/
+_audio/seg_*
+_audio/cat_*
+_audio/list_*
+_audio/t*.wav
+*/renders/
+.hyperframes/
